@@ -1,0 +1,11 @@
+--- a/source/tools/pkgdata/pkgdata.cpp
++++ b/source/tools/pkgdata/pkgdata.cpp
+@@ -783,7 +783,7 @@
+                         nullptr,
+                         gencFilePath,
+                         sizeof(gencFilePath),
+-                        true);
++                        !IN_STATIC_MODE(mode));
+                     pkg_destroyOptMatchArch(optMatchArch);
+ #if U_PLATFORM_IS_LINUX_BASED
+                     result = pkg_generateLibraryFile(targetDir, mode, gencFilePath);

@@ -1,0 +1,13 @@
+diff --git a/external/libmwaw/Library_mwaw.mk b/external/libmwaw/Library_mwaw.mk
+index 2b7c2286f..6733844de 100644
+--- a/external/libmwaw/Library_mwaw.mk
++++ b/external/libmwaw/Library_mwaw.mk
+@@ -27,7 +27,7 @@ $(eval $(call gb_Library_set_include,mwaw,\
+ $(eval $(call gb_Library_add_defs,mwaw,\
+ 	-DBUILD_MWAW \
+ 	-DNDEBUG \
+-	-D_WINDLL \
++	$(if $(DISABLE_DYNLOADING),,-D_WINDLL) \
+ ))
+ 
+ $(eval $(call gb_Library_add_generated_exception_objects,mwaw,\

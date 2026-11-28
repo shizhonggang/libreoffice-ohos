@@ -1,0 +1,12 @@
+diff --git a/external/redland/Library_raptor.mk b/external/redland/Library_raptor.mk
+index 91479fcd4..54fa31c57 100644
+--- a/external/redland/Library_raptor.mk
++++ b/external/redland/Library_raptor.mk
+@@ -26,6 +26,7 @@ $(eval $(call gb_Library_use_externals,raptor2,\
+ $(eval $(call gb_Library_set_warnings_disabled,raptor2))
+ 
+ $(eval $(call gb_Library_add_defs,raptor2,\
++	$(if $(DISABLE_DYNLOADING),-DRAPTOR_STATIC) \
+ 	-DHAVE_CONFIG_H \
+ 	-DRAPTOR_INTERNAL \
+ 	-DWIN32 \

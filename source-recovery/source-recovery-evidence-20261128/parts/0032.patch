@@ -1,0 +1,20 @@
+diff --git a/external/lcms2/ExternalProject_lcms2.mk b/external/lcms2/ExternalProject_lcms2.mk
+index 47d9089dc..9e6477a94 100644
+--- a/external/lcms2/ExternalProject_lcms2.mk
++++ b/external/lcms2/ExternalProject_lcms2.mk
+@@ -17,11 +17,12 @@ ifeq ($(COM),MSC)
+ $(call gb_ExternalProject_get_state_target,lcms2,build):
+ 	$(call gb_Trace_StartRange,lcms2,EXTERNAL)
+ 	$(call gb_ExternalProject_run,build,\
+-		MSBuild.exe lcms2_DLL.vcxproj \
+-			$(gb_MSBUILD_CONFIG_AND_PLATFORM) /p:TargetName=lcms2 \
++		LINK='/PDBALTPATH:%_PDB%' MSBuild.exe lcms2_$(if $(DISABLE_DYNLOADING),static,DLL).vcxproj \
++			$(gb_MSBUILD_CONFIG_AND_PLATFORM) /p:TargetName=lcms2$(if $(DISABLE_DYNLOADING),_static) \
++			$(if $(DISABLE_DYNLOADING),/p:OutDir=$(gb_UnpackedTarball_workdir)/lcms2/bin/ /p:ForceImportBeforeCppTargets=$(SRCDIR)/external/dsh-static-msvc.props /p:DSHStaticRuntime=$(if $(MSVC_USE_DEBUG_RUNTIME),MultiThreadedDebugDLL,MultiThreadedDLL)) \
+ 			/p:PlatformToolset=$(VCTOOLSET) /p:VisualStudioVersion=$(VCVER) /ToolsVersion:Current \
+ 			$(if $(filter 10,$(WINDOWS_SDK_VERSION)),/p:WindowsTargetPlatformVersion=$(UCRTVERSION)) \
+-	,Projects/VC2019/lcms2_DLL)
++	,Projects/VC2019/lcms2_$(if $(DISABLE_DYNLOADING),static,DLL))
+ 	$(call gb_Trace_EndRange,lcms2,EXTERNAL)
+ else
+ $(call gb_ExternalProject_get_state_target,lcms2,build):

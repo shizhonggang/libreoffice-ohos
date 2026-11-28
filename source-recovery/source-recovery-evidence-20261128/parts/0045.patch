@@ -1,0 +1,13 @@
+diff --git a/external/libodfgen/ExternalProject_libodfgen.mk b/external/libodfgen/ExternalProject_libodfgen.mk
+index c3df917c0..b8c15e947 100644
+--- a/external/libodfgen/ExternalProject_libodfgen.mk
++++ b/external/libodfgen/ExternalProject_libodfgen.mk
+@@ -46,7 +46,7 @@ $(call gb_ExternalProject_get_state_target,libodfgen,build) :
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 			$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/.libs/libodfgen-0.1.1.dylib \
+ 		) \

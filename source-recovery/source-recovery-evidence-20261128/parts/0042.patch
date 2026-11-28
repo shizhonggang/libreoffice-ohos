@@ -1,0 +1,13 @@
+diff --git a/external/libmwaw/ExternalProject_libmwaw.mk b/external/libmwaw/ExternalProject_libmwaw.mk
+index 59075c7b9..04cf39f06 100644
+--- a/external/libmwaw/ExternalProject_libmwaw.mk
++++ b/external/libmwaw/ExternalProject_libmwaw.mk
+@@ -44,7 +44,7 @@ $(call gb_ExternalProject_get_state_target,libmwaw,build) :
+ 			$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+ 		&& (cd $(EXTERNAL_WORKDIR)/src/lib && \
+ 			$(MAKE)) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/lib/.libs/libmwaw-0.3.3.dylib \
+ 		) \

@@ -1,0 +1,33 @@
+diff --git a/vcl/source/font/PhysicalFontCollection.cxx b/vcl/source/font/PhysicalFontCollection.cxx
+index 5ce7a60cb..5787fffa3 100644
+--- a/vcl/source/font/PhysicalFontCollection.cxx
++++ b/vcl/source/font/PhysicalFontCollection.cxx
+@@ -862,17 +862,18 @@ PhysicalFontFamily* PhysicalFontCollection::FindFontFamilyByAttributes(ImplFontA
+         }
+         else if( nTestMatch == nBestMatch )
+         {
+-            // some fonts are more suitable defaults
+-            if( nMatchType & ImplFontAttrs::Default )
++            // Preserve Default > Standard > other families, then break equal
++            // scores by normalized family name, never by hash-table order.
++            const auto priority = [](ImplFontAttrs nType) {
++                return (nType & ImplFontAttrs::Default) ? 2
++                     : (nType & ImplFontAttrs::Standard) ? 1 : 0;
++            };
++            if (priority(nMatchType) > priority(nBestType)
++                || (pFoundData && priority(nMatchType) == priority(nBestType)
++                    && pData->GetSearchName() < pFoundData->GetSearchName()))
+             {
+-                pFoundData  = pData;
+-                nBestType   = nMatchType;
+-            }
+-            else if( (nMatchType & ImplFontAttrs::Standard) &&
+-                    !(nBestType & ImplFontAttrs::Default) )
+-            {
+-                 pFoundData  = pData;
+-                 nBestType   = nMatchType;
++                pFoundData = pData;
++                nBestType = nMatchType;
+             }
+         }
+     }

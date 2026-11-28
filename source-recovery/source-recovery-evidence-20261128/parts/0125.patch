@@ -1,0 +1,31 @@
+diff --git a/svl/source/misc/PasswordHelper.cxx b/svl/source/misc/PasswordHelper.cxx
+index e7e187cee..fe41b44fb 100644
+--- a/svl/source/misc/PasswordHelper.cxx
++++ b/svl/source/misc/PasswordHelper.cxx
+@@ -25,7 +25,9 @@
+ #include <unicode/regex.h>
+ #include <unicode/unistr.h>
+ #include <unicode/errorcode.h>
++#if !defined(DISABLE_DYNLOADING)
+ #include <zxcvbn.h>
++#endif
+ #include <sal/log.hxx>
+ 
+ #include <com/sun/star/uno/Sequence.hxx>
+@@ -136,6 +138,7 @@ bool SvPasswordHelper::CompareHashPassword(const uno::Sequence<sal_Int8>& rOldPa
+     return bResult;
+ }
+ 
++#if !defined(DISABLE_DYNLOADING)
+ double SvPasswordHelper::GetPasswordStrengthPercentage(const char* pPassword)
+ {
+     // Entropy bits ≥ 112 are mapped to 100% password strength.
+@@ -153,6 +156,8 @@ double SvPasswordHelper::GetPasswordStrengthPercentage(const OUString& aPassword
+     return GetPasswordStrengthPercentage(aPasswordUtf8.getStr());
+ }
+ 
++#endif
++
+ bool SvPasswordHelper::PasswordMeetsPolicy(const char* pPassword,
+                                            const std::optional<OUString>& oPasswordPolicy)
+ {

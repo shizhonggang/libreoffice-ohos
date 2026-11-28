@@ -1,0 +1,22 @@
+diff --git a/uui/Library_uui.mk b/uui/Library_uui.mk
+index 0e82e131b..18fd4be6f 100644
+--- a/uui/Library_uui.mk
++++ b/uui/Library_uui.mk
+@@ -17,7 +17,7 @@ $(eval $(call gb_Library_set_include,uui,\
+ $(eval $(call gb_Library_set_componentfile,uui,uui/util/uui,services))
+ 
+ $(eval $(call gb_Library_use_external,uui,boost_headers))
+-$(eval $(call gb_Library_use_external,uui,curl))
++$(if $(ENABLE_CURL),$(eval $(call gb_Library_use_external,uui,curl)))
+ 
+ $(eval $(call gb_Library_use_custom_headers,uui,\
+     officecfg/registry \
+@@ -52,7 +52,7 @@ $(eval $(call gb_Library_add_exception_objects,uui,\
+ 	uui/source/iahndl-filter \
+ 	uui/source/iahndl-ioexceptions \
+ 	uui/source/iahndl-locking \
+-	$(if $(filter MSC,$(COM)),uui/source/iahndl-oauth2-win) \
++	$(if $(and $(ENABLE_CURL),$(filter MSC,$(COM))),uui/source/iahndl-oauth2-win) \
+ 	uui/source/iahndl-ssl \
+ 	uui/source/interactionhandler \
+ 	uui/source/lockfailed \

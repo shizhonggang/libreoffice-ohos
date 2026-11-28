@@ -1,0 +1,103 @@
+From: AirWord OHOS port
+Date: 2026-10-03
+Subject: [PATCH] bridges vtablefactory: OHOS W^X RW-only fallback for vtable blocks
+
+Root cause chain (2026-10-03 PC, com.airword.app): allocExec mprotect(RWX)
+denied -> arena page source dead -> createBlock falls to mkstemp dual-map ->
+PROT_EXEC file mmap denied -> vtable creation fails -> Extension Manager
+DeploymentException -> soffice_main catch returns 42 -> engine shutdown
+~0.7s after every launch. aarch64 cpp_uno vtable blocks are pure
+function-pointer data (RX dual-map is PaX hardening only): degrade to
+RW-only under __OHOS__ (allocExec keeps RW mapping; createBlock falls
+back to exec==start; freeBlock guards double munmap).
+
+diff --git a/bridges/source/cpp_uno/shared/vtablefactory.cxx b/bridges/source/cpp_uno/shared/vtablefactory.cxx
+index d8dd48977..91be771d5 100644
+--- a/bridges/source/cpp_uno/shared/vtablefactory.cxx
++++ b/bridges/source/cpp_uno/shared/vtablefactory.cxx
+@@ -104,11 +104,19 @@ extern "C" void * allocExec(
+     if (p == MAP_FAILED) {
+         p = nullptr;
+     }
++#ifndef __OHOS__
++    /* AirWord 0037: W^X — 非 JIT 签名应用 mprotect(RWX) 恒被拒（arena 页源
++     * 因此永久失败，全部 createBlock 落到 mkstemp 双映射，再被 PROT_EXEC
++     * 文件映射拒绝→虚表创建失败→首启扩展管理 DeploymentException→
++     * soffice_main 返回 42「文档引擎已退出」）。aarch64 gcc3 桥的 vtable
++     * 块是纯函数指针数据（slot 指向桥内静态代码，块本身从不被执行），
++     * RX 双映射仅 PaX 加固：OHOS 保留 RW 映射即可。 */
+     else if (mprotect (p, n, PROT_READ | PROT_WRITE | PROT_EXEC) == -1)
+     {
+         munmap (p, n);
+         p = nullptr;
+     }
++#endif
+ #if defined MACOSX
+ done:
+ #endif
+@@ -260,7 +268,29 @@ bool VtableFactory::createBlock(Block &block, sal_Int32 slotCount) const
+     osl::Security aSecurity;
+     OString strDirectory;
+     OUString strURLDirectory;
+-    if (aSecurity.getHomeDir(strURLDirectory))
++    /* AirWord 0036(__OHOS__) 2026-10-03: app uid has no passwd entry on OHOS ->
++     * osl_getCurrentSecurity() returns null -> getHomeDir() always fails ->
++     * mkstemp falls back to hardcoded "/tmp", which does not exist in the app
++     * sandbox. Prefer TMPDIR (the app shell points it at the sandbox cache dir)
++     * via the TMPDIR-aware osl_getTempDirURL (sal/osl/unx/tempfile.cxx). */
++#ifdef __OHOS__
++    {
++        const char* dbg = getenv("TMPDIR");
++        fprintf(stderr, "AIRWORD-VTF: TMPDIR=%s\n", dbg ? dbg : "(null)");
++        OUString tmpURL;
++        oslFileError urlErr = osl_getTempDirURL(&tmpURL.pData);
++        fprintf(stderr, "AIRWORD-VTF: getTempDirURL err=%d\n", (int)urlErr);
++        if (urlErr == osl_File_E_None) {
++            OUString s;
++            if (osl::File::getSystemPathFromFileURL(tmpURL, s)
++                == osl::FileBase::E_None) {
++                strDirectory = OUStringToOString(s, osl_getThreadTextEncoding());
++            }
++        }
++        fprintf(stderr, "AIRWORD-VTF: strDirectory=%s\n", strDirectory.getStr());
++    }
++#endif
++    if (strDirectory.isEmpty() && aSecurity.getHomeDir(strURLDirectory))
+     {
+         OUString s;
+         osl::File::getSystemPathFromFileURL(strURLDirectory, s);
+@@ -312,6 +342,14 @@ bool VtableFactory::createBlock(Block &block, sal_Int32 slotCount) const
+         if (block.exec == MAP_FAILED) {
+            block.exec = nullptr;
+         }
++#ifdef __OHOS__
++        /* AirWord 0037 兜底：PROT_EXEC 文件映射被拒时降级 RW-only
++         *（exec==start，freeBlock 同步防双 munmap）。 */
++        if (block.start != nullptr && block.exec == nullptr) {
++            block.exec = block.start;
++            break;
++        }
++#endif
+ 
+         //All good
+         if (block.start && block.exec && block.fd != -1)
+@@ -330,9 +368,19 @@ void VtableFactory::freeBlock(Block const & block) const {
+         rtl_arena_free(m_arena, block.start, block.size);
+     else
+     {
++#ifdef __OHOS__
++        /* 0037：exec==start（RW 降级）时同一指针只 munmap 一次；fd 关闭。 */
++        if (block.start)
++            munmap(block.start, block.size);
++        if (block.exec && block.exec != block.start)
++            munmap(block.exec, block.size);
++        if (block.fd != -1)
++            close(block.fd);
++#else
+         if (block.start) munmap(block.start, block.size);
+         if (block.exec) munmap(block.exec, block.size);
+         if (block.fd != -1) close(block.fd);
++#endif
+     }
+ }
+ #else

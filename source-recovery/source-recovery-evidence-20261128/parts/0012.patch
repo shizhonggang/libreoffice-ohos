@@ -1,0 +1,16 @@
+diff --git a/comphelper/source/misc/asyncnotification.cxx b/comphelper/source/misc/asyncnotification.cxx
+index 3ab3c4c0f..0a7d5f569 100644
+--- a/comphelper/source/misc/asyncnotification.cxx
++++ b/comphelper/source/misc/asyncnotification.cxx
+@@ -172,7 +172,11 @@ namespace comphelper
+ 
+     static std::vector<std::weak_ptr<AsyncEventNotifierAutoJoin>> g_Notifiers;
+ 
++#if defined(_MSC_VER)
++    template class COMPHELPER_DLLPUBLIC EventHolder<css::document::DocumentEvent>;
++#else
+     template class EventHolder<css::document::DocumentEvent>;
++#endif
+ 
+     void JoinAsyncEventNotifiers()
+     {

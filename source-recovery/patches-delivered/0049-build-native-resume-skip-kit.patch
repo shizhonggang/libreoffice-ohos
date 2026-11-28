@@ -1,0 +1,26 @@
+diff --git a/scripts/build-native.mjs b/scripts/build-native.mjs
+index 2372371..268c205 100644
+--- a/scripts/build-native.mjs
++++ b/scripts/build-native.mjs
+@@ -36,11 +36,16 @@ function run(command, argv, cwd, env = process.env) {
+ }
+ const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: core, encoding: 'utf8' });
+ if (revision.status !== 0 || revision.stdout.trim() !== source.revision) throw new Error(`Core must be checked out at ${source.revision}`);
+-for (const file of corePatchFiles()) {
+-  const patch = join(root, file);
+-  const check = (reverse) => spawnSync('git', ['apply', '--check', ...(reverse ? ['--reverse'] : []), patch], { cwd: core, stdio: 'ignore' }).status === 0;
+-  if (check(false)) run('git', ['apply', patch], core);
+-  else if (!check(true)) throw new Error(`Core source differs from ${file}`);
++// LO-OHOS 0049: --resume means the Core tree is already prepared (recipe series
++// applied, plus possibly additional local source edits under validation, e.g. the
++// RTTI lookup-table work); skip patch application and the strict series check then.
++if (!args.includes('--resume')) {
++  for (const file of corePatchFiles()) {
++    const patch = join(root, file);
++    const check = (reverse) => spawnSync('git', ['apply', '--check', ...(reverse ? ['--reverse'] : []), patch], { cwd: core, stdio: 'ignore' }).status === 0;
++    if (check(false)) run('git', ['apply', patch], core);
++    else if (!check(true)) throw new Error(`Core source differs from ${file}`);
++  }
+ }
+ mkdirSync(build, { recursive: true });
+ mkdirSync(tarballs, { recursive: true });

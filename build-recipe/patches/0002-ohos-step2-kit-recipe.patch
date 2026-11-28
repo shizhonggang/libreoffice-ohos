@@ -1,0 +1,60 @@
+diff --git a/engine/native/build-platform.mjs b/engine/native/build-platform.mjs
+index 60de98f..6538c53 100644
+--- a/engine/native/build-platform.mjs
++++ b/engine/native/build-platform.mjs
+@@ -9,6 +9,7 @@ import { hostTarget } from '../../scripts/platform-matrix.mjs';
+ export function verifyBuildPlatform(platform, { host = hostTarget(), crossCompile = false, env = process.env } = {}) {
+   if (!crossCompile && platform && platform === host) return;
+   if (crossCompile && host === 'darwin-arm64' && platform === 'darwin-x64') return;
++  if (crossCompile && host === 'linux-x64-glibc' && platform === 'linux-arm64-ohos') return;
+   if (!crossCompile || host !== 'win32-x64' || platform !== 'win32-arm64')
+     throw new Error('Native builds require a matching host; --cross supports macOS ARM64 to x64 or Windows x64 to ARM64');
+   if (env.VSCMD_ARG_HOST_ARCH !== 'x64' || env.VSCMD_ARG_TGT_ARCH !== 'arm64')
+diff --git a/engine/native/configure.mjs b/engine/native/configure.mjs
+index 99e3636..fa6a0d3 100644
+--- a/engine/native/configure.mjs
++++ b/engine/native/configure.mjs
+@@ -52,6 +52,14 @@ export function configureFlags(platform, tarballs, parallelism, visualStudio = '
+     if (platform !== 'darwin-x64') throw new Error('macOS cross-compilation supports only ARM64 to x64');
+     flags.push('--build=aarch64-apple-darwin', '--host=x86_64-apple-darwin');
+   }
++  if (platform === 'linux-arm64-ohos') {
++    // step1 smoke: OHOS cross. Host triplet: musl disguise (default) or real ohos (needs core config.sub/configure.ac patch).
++    const ohosHost = process.env.LIBREOFFICE_KIT_OHOS_HOST ?? 'aarch64-linux-musl';
++    flags.push(`--host=${ohosHost}`);
++    if (process.env.LIBREOFFICE_KIT_OHOS_NO_PDFIUM) flags[flags.indexOf('--enable-pdfium')] = '--disable-pdfium';
++    // step2: cross target sysroot (musl) has no system zlib headers; Core can build its bundled zlib.
++    flags.push('--without-system-zlib');
++  }
+   if (platform.startsWith('win32-')) {
+     if (!['2022', '2026'].includes(visualStudio)) throw new Error('LIBREOFFICE_KIT_VISUAL_STUDIO must be 2022 or 2026');
+     flags.push(`--host=${platform.endsWith('arm64') ? 'aarch64' : 'x86_64'}-pc-cygwin`,
+diff --git a/scripts/platform-matrix.mjs b/scripts/platform-matrix.mjs
+index 52ca7fa..89b6207 100644
+--- a/scripts/platform-matrix.mjs
++++ b/scripts/platform-matrix.mjs
+@@ -17,6 +17,7 @@ export const targets = Object.freeze({
+   'darwin-x64': { os: 'darwin', cpu: 'x64', runner: 'macos-15-intel' },
+   'linux-arm64-glibc': { os: 'linux', cpu: 'arm64', libc: 'glibc', runner: 'ubuntu-24.04-arm' },
+   'linux-x64-glibc': { os: 'linux', cpu: 'x64', libc: 'glibc', runner: 'ubuntu-24.04' },
++  'linux-arm64-ohos': { os: 'linux', cpu: 'arm64', libc: 'ohos-musl', runner: 'sylogin-x64-cross' },
+   'win32-arm64': { os: 'win32', cpu: 'arm64', runner: 'windows-11-arm' },
+   'win32-x64': { os: 'win32', cpu: 'x64', runner: 'windows-2022' },
+ });
+diff --git a/scripts/verify-artifacts.mjs b/scripts/verify-artifacts.mjs
+index 3673e29..c609d90 100644
+--- a/scripts/verify-artifacts.mjs
++++ b/scripts/verify-artifacts.mjs
+@@ -167,7 +167,11 @@ export function verifyNativeImage(file, platform, shared = false) {
+       if (kind === 3) interpreter = bytes.subarray(start, start + size).toString('utf8').replace(/\0.*$/, '');
+     }
+     assert(code, 'ELF image has no executable segment');
+-    if (interpreter) assert(/ld-linux/.test(interpreter), 'ELF interpreter disagrees with declared libc');
++    // step2-ohos: musl targets use the musl loader (ld-musl-<arch>.so.1); the /ld-linux/ rule is glibc-only.
++    if (interpreter) {
++      const musl = String(target.libc ?? '').includes('musl');
++      assert(/ld-linux/.test(interpreter) || (musl && /ld-musl/.test(interpreter)), 'ELF interpreter disagrees with declared libc');
++    }
+   } else if (target.os === 'darwin') {
+     const count = bytes.readUInt32LE(16);
+     const size = bytes.readUInt32LE(20);

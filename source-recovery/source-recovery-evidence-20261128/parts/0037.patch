@@ -1,0 +1,13 @@
+diff --git a/external/libetonyek/Library_etonyek.mk b/external/libetonyek/Library_etonyek.mk
+index 4c79ee7ac..b7b11da33 100644
+--- a/external/libetonyek/Library_etonyek.mk
++++ b/external/libetonyek/Library_etonyek.mk
+@@ -34,7 +34,7 @@ $(eval $(call gb_Library_set_include,etonyek,\
+ 
+ $(eval $(call gb_Library_add_defs,etonyek,\
+ 	-DBOOST_ALL_NO_LIB \
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DLIBETONYEK_BUILD \
+ 	-DNDEBUG \
+ ))

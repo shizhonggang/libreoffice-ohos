@@ -1,0 +1,14 @@
+--- include/argon2.h
++++ include/argon2.h
+@@ -27,7 +27,10 @@
+ #endif
+ 
+ /* Symbols visibility control */
+-#ifdef A2_VISCTL
++#if defined(ARGON2_STATIC)
++#define ARGON2_PUBLIC
++#define ARGON2_LOCAL
++#elif defined(A2_VISCTL)
+ #define ARGON2_PUBLIC __attribute__((visibility("default")))
+ #define ARGON2_LOCAL __attribute__ ((visibility ("hidden")))
+ #elif defined(_MSC_VER)

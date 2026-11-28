@@ -1,0 +1,14 @@
+diff --git a/solenv/gbuild/extensions/pre_BuildTools.mk b/solenv/gbuild/extensions/pre_BuildTools.mk
+index 8ea180faa..67aa4f4d5 100644
+--- a/solenv/gbuild/extensions/pre_BuildTools.mk
++++ b/solenv/gbuild/extensions/pre_BuildTools.mk
+@@ -16,7 +16,8 @@ gb_BUILD_TOOLS_executables = \
+ 		climaker \
+ 		cpp \
+ 		cppumaker \
+-		$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),embindmaker wasmbridgegen) \
++		$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),embindmaker) \
++		wasmbridgegen \
+ 		gencoll_rule \
+ 		genconv_dict \
+ 		$(if $(WITH_GALLERY_BUILD),gengal) \

@@ -1,0 +1,22 @@
+diff --git a/solenv/gbuild/platform/unxgcc.mk b/solenv/gbuild/platform/unxgcc.mk
+index 16601e83f..b90bef4e0 100644
+--- a/solenv/gbuild/platform/unxgcc.mk
++++ b/solenv/gbuild/platform/unxgcc.mk
+@@ -155,7 +155,7 @@ $(call gb_Helper_abbreviate_dirs,\
+ 		$(if $(filter TRUE,$(DISABLE_DYNLOADING)), \
+ 		    -Wl$(COMMA)--start-group \
+ 			$(shell echo -n \
+-				$(patsubst lib%.a,-l%,$(patsubst lib%.so,-l%,$(patsubst %.$(gb_Library_UDK_MAJORVER),%,$(foreach lib,$(LINKED_LIBS),$(call gb_Library_get_filename,$(lib)))))) \
++				$(patsubst lib%.a,-l%,$(patsubst lib%.so,-l%,$(patsubst %.$(gb_Library_UDK_MAJORVER),%,$(foreach lib,$(call gb_LinkTarget__filter_lo_libraries,$(LINKED_LIBS)),$(call gb_Library_get_filename,$(lib)))))) \
+ 				$(foreach lib,$(LINKED_STATIC_LIBS),$(call gb_StaticLibrary_get_target,$(lib))) \
+ 				$(patsubst $(gb_LinkTarget__syslib),%,$(T_LIBS)) \
+ 				$(if $(call gb_LinkTarget__NeedsCxxLinker),$(T_STDLIBS_CXX)) \
+@@ -168,7 +168,7 @@ $(call gb_Helper_abbreviate_dirs,\
+ 		    $(if $(call gb_LinkTarget__NeedsCxxLinker),$(T_STDLIBS_CXX)) \
+ 		    -Wl$(COMMA)--end-group \
+ 		    -Wl$(COMMA)--no-as-needed \
+-		    $(patsubst lib%.a,-l%,$(patsubst lib%.so,-l%,$(patsubst %.$(gb_Library_UDK_MAJORVER),%,$(foreach lib,$(LINKED_LIBS),$(call gb_Library_get_filename,$(lib)))))) \
++		    $(patsubst lib%.a,-l%,$(patsubst lib%.so,-l%,$(patsubst %.$(gb_Library_UDK_MAJORVER),%,$(foreach lib,$(call gb_LinkTarget__filter_lo_libraries,$(LINKED_LIBS)),$(call gb_Library_get_filename,$(lib)))))) \
+                 ) \
+ 		-o $(1) \
+ 	$(if $(SOVERSIONSCRIPT),&& ln -sf ../../program/$(notdir $(1)) $(ILIBTARGET)) \

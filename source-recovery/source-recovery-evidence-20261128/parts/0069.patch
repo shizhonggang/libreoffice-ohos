@@ -1,0 +1,15 @@
+diff --git a/external/lpsolve/ExternalProject_lpsolve.mk b/external/lpsolve/ExternalProject_lpsolve.mk
+index 2bd5cdacb..b908067d6 100644
+--- a/external/lpsolve/ExternalProject_lpsolve.mk
++++ b/external/lpsolve/ExternalProject_lpsolve.mk
+@@ -17,8 +17,8 @@ ifeq ($(OS),WNT)
+ $(call gb_ExternalProject_get_state_target,lpsolve,build):
+ 	$(call gb_Trace_StartRange,lpsolve,EXTERNAL)
+ 	$(call gb_ExternalProject_run,build,\
+-		LIB="$(ILIB)" RUNTIME_FLAG="$(if $(MSVC_USE_DEBUG_RUNTIME),/MDd,/MD)" \
+-		cmd /c cvc6.bat \
++		LINK='/PDBALTPATH:%_PDB%' LIB="$(ILIB)" RUNTIME_FLAG="$(if $(MSVC_USE_DEBUG_RUNTIME),/MDd,/MD)" \
++		cmd /c cvc6$(if $(DISABLE_DYNLOADING),-static).bat \
+ 	,lpsolve55)
+ 	$(call gb_Trace_EndRange,lpsolve,EXTERNAL)
+ else # $(OS)!=WNT

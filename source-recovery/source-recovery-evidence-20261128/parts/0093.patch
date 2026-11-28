@@ -1,0 +1,19 @@
+diff --git a/include/basic/sbmeth.hxx b/include/basic/sbmeth.hxx
+index 9c884bcf9..aa26bd088 100644
+--- a/include/basic/sbmeth.hxx
++++ b/include/basic/sbmeth.hxx
+@@ -21,12 +21,12 @@
+ 
+ #include <basic/sbxmeth.hxx>
+ #include <basic/sbdef.hxx>
+-#include <basic/basicdllapi.h>
++#include <basic/scriptingdllapi.h>
+ 
+ class ErrCode;
+ class SbModule;
+ 
+-class BASIC_DLLPUBLIC SbMethod : public SbxMethod
++class BASIC_SCRIPTING_DLLPUBLIC SbMethod : public SbxMethod
+ {
+     friend class SbiRuntime;
+     friend class SbiFactory;

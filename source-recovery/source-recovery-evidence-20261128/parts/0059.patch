@@ -1,0 +1,13 @@
+diff --git a/external/libwpd/ExternalProject_libwpd.mk b/external/libwpd/ExternalProject_libwpd.mk
+index 3317aecd7..147f8076f 100644
+--- a/external/libwpd/ExternalProject_libwpd.mk
++++ b/external/libwpd/ExternalProject_libwpd.mk
+@@ -43,7 +43,7 @@ $(call gb_ExternalProject_get_state_target,libwpd,build) :
+ 					-Wl$(COMMA)-rpath$(COMMA)\$$$$ORIGIN')) \
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/lib/.libs/libwpd-0.10.10.dylib \
+ 		) \

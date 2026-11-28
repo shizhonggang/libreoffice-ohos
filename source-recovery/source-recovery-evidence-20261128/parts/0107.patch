@@ -1,0 +1,17 @@
+diff --git a/sc/source/ui/miscdlgs/protectiondlg.cxx b/sc/source/ui/miscdlgs/protectiondlg.cxx
+index a606ce46a..3caad9e49 100644
+--- a/sc/source/ui/miscdlgs/protectiondlg.cxx
++++ b/sc/source/ui/miscdlgs/protectiondlg.cxx
+@@ -162,8 +162,12 @@ IMPL_LINK(ScTableProtectionDlg, PasswordModifyHdl, weld::Entry&, rEntry, void)
+     OUString aPass1 = m_xPassword1Edit->get_text();
+     if (&rEntry == m_xPassword1Edit.get())
+     {
++#if defined(DISABLE_DYNLOADING)
++        m_xPasswordStrengthBar->set_visible(false);
++#else
+         m_xPasswordStrengthBar->set_percentage(
+             SvPasswordHelper::GetPasswordStrengthPercentage(aPass1));
++#endif
+     }
+     OUString aPass2 = m_xPassword2Edit->get_text();
+     m_xBtnOk->set_sensitive(aPass1 == aPass2);

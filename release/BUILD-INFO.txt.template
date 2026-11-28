@@ -1,0 +1,20 @@
+# libreoffice-ohos BUILD-INFO — fill every <...> field at packaging time.
+# Generated into the release tarball root as BUILD-INFO.txt.
+
+version          = <26.8.0.3-r1>
+upstream         = LibreOffice/core <26.8.0.3> @ <bce0998afefdbc355585ca324285661a2170ba77>
+patches          = <0016,0038,0046>
+target           = aarch64, HongMeng kernel <1.13.0> (OpenHarmony <7.0.0.115>), musl
+link_mode        = <static: no NEEDED/INTERP（2026-11-28 真机验收形态）| dynamic: NEEDED libc.so + libfontconfig-lo.so.1.16.1>
+toolchain        = zig <0.15.2> (clang <20.1.2>, libc++20)
+entrypoint       = engine/native/worker.cxx (DeepSeek worker; LOK embedded)
+kit_contract     = @deepseek-ai/libreoffice-kit <0.2.3> worker CLI, 12 options, path I/O
+built_at         = <2026-11-27T00:00:00+08:00>
+built_by         = <builder / agent name>
+build_host       = <sylogin>
+worker_path      = bin/dsoffice
+size_worker      = <bytes>
+sha256_worker    = <sha256 of bin/dsoffice；发布件填 TBD（待干净重建产物），不得填机制验证版哈希>
+codesign         = self-signed, FLAG_SELF_SIGN (0x10), no certificate / no device binding
+notes            = Any byte change to the worker after signing makes it unexecutable (EPERM).
+                   This file does not authenticate the publisher; see SHA256SUMS / minisign.

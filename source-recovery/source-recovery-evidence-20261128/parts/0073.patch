@@ -1,0 +1,13 @@
+diff --git a/external/openssl/ExternalProject_openssl.mk b/external/openssl/ExternalProject_openssl.mk
+index a31945fab..d2f034321 100644
+--- a/external/openssl/ExternalProject_openssl.mk
++++ b/external/openssl/ExternalProject_openssl.mk
+@@ -69,7 +69,7 @@ $(call gb_ExternalProject_get_state_target,openssl,build):
+ 	$(call gb_Trace_StartRange,openssl,EXTERNAL)
+ 	$(call gb_ExternalProject_run,build,\
+ 		CONFIGURE_INSIST=1 $(PERL) Configure $(OPENSSL_PLATFORM) no-tests no-multilib \
+-		&& $(if $(JOM),$(JOM) $(wordlist 1,2,$(PARALLELISM_OPTION)),nmake) -f makefile \
++		&& LINK='/PDBALTPATH:%_PDB%' $(if $(JOM),$(JOM) $(wordlist 1,2,$(PARALLELISM_OPTION)),nmake) -f makefile \
+ 			$(if $(call gb_Module__symbols_enabled,openssl),DEBUG_FLAGS_VALUE="$(gb_DEBUGINFO_FLAGS)") \
+ 	)
+ 	$(call gb_Trace_EndRange,openssl,EXTERNAL)

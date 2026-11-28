@@ -1,0 +1,49 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -4986,8 +4986,10 @@
+ 
+     AC_MSG_RESULT([gcc $_gcc_version ($gcc_full_version)])
+ 
+-    if test "$gcc_full_version" -lt 130000; then
+-        AC_MSG_ERROR([GCC $_gcc_version is too old, must be at least GCC 13])
++    # step2-ohos: target compiler is clang 20 (zig); the BUILD-platform (host tools) sub-configure
++# is compiled with the cluster gcc 12.3, which is fine for simple host tools. Relax the gate.
++    if test "$gcc_full_version" -lt 120000; then
++        AC_MSG_ERROR([GCC $_gcc_version is too old, must be at least GCC 12])
+     fi
+ else
+     # Explicitly force GCC_VERSION to be empty, even for Clang, to check incorrect uses.
+--- a/external/lpsolve/ccc.static
++++ b/external/lpsolve/ccc.static
+@@ -1,7 +1,7 @@
+ if [ "$SYSTEM_COLAMD" != "TRUE" ]; then
+     colamd_c=../colamd/colamd.c
+ fi
+-src='../lp_MDO.c ../shared/commonlib.c ../shared/mmio.c ../shared/myblas.c ../ini.c ../fortify.c $colamd_c ../lp_rlp.c ../lp_crash.c ../bfp/bfp_LUSOL/lp_LUSOL.c ../bfp/bfp_LUSOL/LUSOL/lusol.c ../lp_Hash.c ../lp_lib.c ../lp_wlp.c ../lp_matrix.c ../lp_mipbb.c ../lp_MPS.c ../lp_params.c ../lp_presolve.c ../lp_price.c ../lp_pricePSE.c ../lp_report.c ../lp_scale.c ../lp_simplex.c ../lp_SOS.c ../lp_utils.c ../yacc_read.c'
++src="../lp_MDO.c ../shared/commonlib.c ../shared/mmio.c ../shared/myblas.c ../ini.c ../fortify.c $colamd_c ../lp_rlp.c ../lp_crash.c ../bfp/bfp_LUSOL/lp_LUSOL.c ../bfp/bfp_LUSOL/LUSOL/lusol.c ../lp_Hash.c ../lp_lib.c ../lp_wlp.c ../lp_matrix.c ../lp_mipbb.c ../lp_MPS.c ../lp_params.c ../lp_presolve.c ../lp_price.c ../lp_pricePSE.c ../lp_report.c ../lp_scale.c ../lp_simplex.c ../lp_SOS.c ../lp_utils.c ../yacc_read.c"
+ obj=`echo $src|sed -e 's/\.c/.o/g' -e 's!\([^ ]*/\)*!!g'`
+ 
+ opts='-O3'
+@@ -14,7 +14,9 @@
+ else
+ 	colamd_i=-I../colamd
+ fi
+-$CC -I.. -I../bfp -I../bfp/bfp_LUSOL -I../bfp/bfp_LUSOL/LUSOL $colamd_i -I../shared $opts $def -DYY_NEVER_INTERACTIVE -DPARSER_LP -DINVERSE_ACTIVE=INVERSE_LUSOL -DRoleIsExternalInvEngine -c $src
++for f in $src; do
++	$CC -I.. -I../bfp -I../bfp/bfp_LUSOL -I../bfp/bfp_LUSOL/LUSOL $colamd_i -I../shared $opts $def -DYY_NEVER_INTERACTIVE -DPARSER_LP -DINVERSE_ACTIVE=INVERSE_LUSOL -DRoleIsExternalInvEngine -c "$f" || exit 1
++done
+ 
+ $AR -r liblpsolve55.a $obj
+ rm $obj
+--- a/external/fontconfig/ExternalProject_fontconfig.mk
++++ b/external/fontconfig/ExternalProject_fontconfig.mk
+@@ -55,7 +55,8 @@
+ 			$(if $(filter FUZZERS,$(BUILD_TYPE)), \
+ 				--disable-shared, \
+ 				$(if $(filter LINUX,$(OS)), \
+-					--disable-static \
++					--enable-static --disable-shared \
++					ac_cv_va_copy=yes \
+ 					--prefix=/ \
+ 					--with-add-fonts=$(fontconfig_add_fonts) \
+ 					--with-cache-dir=/usr/lib/fontconfig/cache \

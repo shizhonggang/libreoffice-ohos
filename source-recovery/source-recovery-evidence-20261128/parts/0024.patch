@@ -1,0 +1,13 @@
+diff --git a/external/argon2/ExternalPackage_argon2.mk b/external/argon2/ExternalPackage_argon2.mk
+index 6542d7925..1e28fdee8 100644
+--- a/external/argon2/ExternalPackage_argon2.mk
++++ b/external/argon2/ExternalPackage_argon2.mk
+@@ -11,7 +11,7 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,argon2,argon2))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,argon2,argon2))
+ 
+-ifeq ($(COM),MSC)
++ifeq ($(COM)-$(DISABLE_DYNLOADING),MSC-)
+ $(eval $(call gb_ExternalPackage_add_file,argon2,$(LIBO_LIB_FOLDER)/Argon2OptDll.dll,vs2015/build/Argon2OptDll.dll))
+ endif # $(COM)
+ 

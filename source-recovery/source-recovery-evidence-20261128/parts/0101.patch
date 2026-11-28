@@ -1,0 +1,13 @@
+diff --git a/sal/Library_sal.mk b/sal/Library_sal.mk
+index eef90ebf4..35e447d4d 100644
+--- a/sal/Library_sal.mk
++++ b/sal/Library_sal.mk
+@@ -32,7 +32,7 @@ $(eval $(call gb_Library_add_defs,sal,\
+ 	-DSAL_DLLIMPLEMENTATION \
+ 	-DRTL_OS="\"$(RTL_OS)\"" \
+ 	-DRTL_ARCH="\"$(RTL_ARCH)\"" \
+-	-DSRCDIR="\"$(SRCDIR)\"" \
++	-DSRCDIR="\"/build/libreoffice-kit/source\"" \
+     $(call gb_CondLibSalTextenc,-DCOND_LIB_SAL_TEXTENC) \
+ ))
+ 

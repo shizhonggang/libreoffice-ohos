@@ -1,0 +1,13 @@
+--- util/mkbuildinf.pl
++++ util/mkbuildinf.pl
+@@ -11,6 +11,10 @@
+ 
+ my $platform = pop @ARGV;
+ my $cflags = join(' ', @ARGV);
++my %path_maps = $cflags =~ m{(?:/pathmap:|-f(?:file|debug)-prefix-map=)([^\s=]+)=([^\s]+)}g;
++foreach my $from (sort { length($b) <=> length($a) } keys %path_maps) {
++    $cflags =~ s/\Q$from\E/$path_maps{$from}/g;
++}
+ $cflags =~ s(\\)(\\\\)g;
+ $cflags = "compiler: $cflags";
+ 

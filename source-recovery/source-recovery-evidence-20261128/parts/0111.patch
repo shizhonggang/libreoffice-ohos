@@ -1,0 +1,14 @@
+diff --git a/solenv/gbuild/ComponentTarget.mk b/solenv/gbuild/ComponentTarget.mk
+index d317f1b05..acb71c47b 100644
+--- a/solenv/gbuild/ComponentTarget.mk
++++ b/solenv/gbuild/ComponentTarget.mk
+@@ -65,7 +65,8 @@ $(call gb_ComponentTarget_get_target,%).optionals : \
+ 
+ # %.filtered : list of all optional implementations we don't build
+ .PRECIOUS: $(call gb_ComponentTarget_get_target,%).filtered
+-$(call gb_ComponentTarget_get_target,%).filtered : $(call gb_ComponentTarget_get_target,%).optionals
++$(call gb_ComponentTarget_get_target,%).filtered : $(call gb_ComponentTarget_get_target,%).optionals \
++	    $(BUILDDIR)/config_host.mk $(SRCDIR)/solenv/gbuild/ComponentTarget.mk
+ 	cat $< $(COMPONENTIMPL) | sed -e '/^#\|^\s*$$/d' | sort | uniq -u > $@
+ 
+ # when a library is renamed, the component file needs to be rebuilt to match.

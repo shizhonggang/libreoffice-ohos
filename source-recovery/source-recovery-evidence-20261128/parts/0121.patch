@@ -1,0 +1,24 @@
+diff --git a/static/Module_static.mk b/static/Module_static.mk
+index 4c57b94d7..8a3eb22f1 100644
+--- a/static/Module_static.mk
++++ b/static/Module_static.mk
+@@ -30,6 +30,19 @@ endif
+ ifneq ($(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),)
+ $(eval $(call gb_Module_add_targets,static, \
+     Executable_embindmaker \
++))
++endif
++
++# LO-OHOS 0049: wasmbridgegen is also needed for cross builds without dynamic
++# loading, to generate the table of real std::type_info objects for all UNO
++# exception types (see bridges/CustomTarget_rtti_table.mk).  Register it on the
++# build side only: the host side has no codemaker module, so parsing
++# Executable_wasmbridgegen.mk there fails with "StaticLibrary/libcodemaker.a
++# not defined".  Keep in sync with the unconditional entry in
++# solenv/gbuild/extensions/pre_BuildTools.mk (which is evaluated on the build
++# side only anyway).
++ifeq ($(gb_Side),build)
++$(eval $(call gb_Module_add_targets,static, \
+     Executable_wasmbridgegen \
+ ))
+ endif

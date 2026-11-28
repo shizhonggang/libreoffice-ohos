@@ -1,0 +1,43 @@
+{
+  "generated_by": "step3-prep/make-testdata.py",
+  "layout": "A4 / margins 2.54cm / body 12pt / explicit page breaks",
+  "page_count_rule": "expected_pages == count(<w:br w:type=\"page\"/>) + 1",
+  "documents": {
+    "basic.docx": {
+      "expected_pages": 2,
+      "page_breaks": 1,
+      "pages_from_breaks": 2,
+      "bytes": 37670
+    },
+    "table.docx": {
+      "expected_pages": 2,
+      "page_breaks": 1,
+      "pages_from_breaks": 2,
+      "bytes": 37852
+    },
+    "image.docx": {
+      "expected_pages": 2,
+      "page_breaks": 1,
+      "pages_from_breaks": 2,
+      "bytes": 44556
+    },
+    "chinese.docx": {
+      "expected_pages": 3,
+      "page_breaks": 2,
+      "pages_from_breaks": 3,
+      "bytes": 37985
+    },
+    "styles.docx": {
+      "expected_pages": 3,
+      "page_breaks": 2,
+      "pages_from_breaks": 3,
+      "bytes": 38940
+    },
+    "long.docx": {
+      "expected_pages": 24,
+      "page_breaks": 23,
+      "pages_from_breaks": 24,
+      "bytes": 38016
+    }
+  }
+}

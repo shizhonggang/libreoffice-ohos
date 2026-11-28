@@ -1,0 +1,64 @@
+diff --git a/bridges/inc/vtablefactory.hxx b/bridges/inc/vtablefactory.hxx
+index 9afcb83..99fa9ef 100644
+--- a/bridges/inc/vtablefactory.hxx
++++ b/bridges/inc/vtablefactory.hxx
+@@ -32,7 +32,30 @@
+ #if defined(LINUX) || defined(OPENBSD) || defined(FREEBSD) \
+     || defined(NETBSD) || defined(DRAGONFLY) || defined (ANDROID) \
+     || defined(HAIKU)
++/* LO-OHOS (2026-11-27): double mapping is OFF by default on Linux in this fork.
++ *
++ * Upstream enables it here because the vtable block is written through one
++ * mapping and executed through a second, *file-backed* PROT_EXEC mapping (the
++ * mkstemp fallback in VtableFactory::createBlock below).  On our target that
++ * second mmap fails with EACCES(13) -- the kernel denies file-backed PROT_EXEC
++ * and memfd+PROT_EXEC -- so with USE_DOUBLE_MMAP every fallback createBlock()
++ * yields block.exec == nullptr and returns false => no UNO vtable => dead bridge.
++ *
++ * Without it, createBlock() degrades to the arena-only variant, and the arena's
++ * chunks come from allocExec() (anonymous RW mmap + mprotect(RWX), see
++ * vtablefactory.cxx:62-113 bound at :202-205), i.e. the snippets are written and
++ * executed through the same RWX mapping.  That is exactly the path measured to
++ * work on the device (anonymous mmap + mprotect PROT_EXEC = PASS).
++ *
++ * Escape hatch: build the whole tree with -DLO_ENABLE_DOUBLE_MMAP to get the
++ * upstream behaviour back (struct Block changes layout, so the macro must be
++ * consistent for every TU that includes this header).
++ * Do NOT key this on __OHOS__: this build deliberately does not define it. */
++#if defined(LO_ENABLE_DOUBLE_MMAP)
+ #define USE_DOUBLE_MMAP
++#elif !defined(__linux__) || defined(ANDROID)
++#define USE_DOUBLE_MMAP
++#endif
+ #endif
+ 
+ namespace bridges::cpp_uno::shared {
+
+# ---------------------------------------------------------------------------
+# step2-ohos (2026-11-27): host toolset is ALSO affected by switching the macro off.
+# The x86-64 (build-platform) cpp2uno.cxx declares the writetoexecdiff parameter
+# unconditionally; with USE_DOUBLE_MMAP undefined the definition no longer matches
+# the header declaration => 'no declaration matches' when building cross-toolset.
+# Mirrors the guards already present in gcc3_linux_aarch64/cpp2uno.cxx.
+diff --git a/bridges/source/cpp_uno/gcc3_linux_x86-64/cpp2uno.cxx b/bridges/source/cpp_uno/gcc3_linux_x86-64/cpp2uno.cxx
+index ac06a7de4..f360e1044 100644
+--- a/bridges/source/cpp_uno/gcc3_linux_x86-64/cpp2uno.cxx
++++ b/bridges/source/cpp_uno/gcc3_linux_x86-64/cpp2uno.cxx
+@@ -486,10 +486,16 @@ bridges::cpp_uno::shared::VtableFactory::initializeBlock(
+ 
+ 
+ unsigned char * bridges::cpp_uno::shared::VtableFactory::addLocalFunctions(
+-    Slot ** slots, unsigned char * code, sal_PtrDiff writetoexecdiff,
++    Slot ** slots, unsigned char * code,
++#ifdef USE_DOUBLE_MMAP
++    sal_PtrDiff writetoexecdiff,
++#endif
+     typelib_InterfaceTypeDescription const * type, sal_Int32 nFunctionOffset,
+     sal_Int32 functionCount, sal_Int32 nVtableOffset )
+ {
++#ifndef USE_DOUBLE_MMAP
++    constexpr sal_PtrDiff writetoexecdiff = 0;
++#endif
+     (*slots) -= functionCount;
+     Slot * s = *slots;
+     for ( sal_Int32 nPos = 0; nPos < type->nMembers; ++nPos )

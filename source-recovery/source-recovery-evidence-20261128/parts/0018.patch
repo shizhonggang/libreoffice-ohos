@@ -1,0 +1,28 @@
+diff --git a/dbaccess/source/core/inc/databasecontext.hxx b/dbaccess/source/core/inc/databasecontext.hxx
+index 827295f1b..abda78609 100644
+--- a/dbaccess/source/core/inc/databasecontext.hxx
++++ b/dbaccess/source/core/inc/databasecontext.hxx
+@@ -47,7 +47,9 @@ typedef ::cppu::WeakComponentImplHelper<   css::lang::XServiceInfo
+                                        >   DatabaseAccessContext_Base;
+ 
+ class ODatabaseContext  :public DatabaseAccessContext_Base
++#if HAVE_FEATURE_SCRIPTING
+                         ,public ::basic::BasicManagerCreationListener
++#endif
+ {
+ private:
+     /** loads the given object from the given URL
+@@ -149,11 +151,13 @@ public:
+     void removeFromTerminateListener(const ODatabaseModelImpl& _rDataSourceModel);
+ 
+ private:
++#if HAVE_FEATURE_SCRIPTING
+     // BasicManagerCreationListener
+     virtual void onBasicManagerCreated(
+         const css::uno::Reference< css::frame::XModel >& _rxForDocument,
+         BasicManager& _rBasicManager
+     ) override;
++#endif
+ };
+ 
+ }   // namespace dbaccess

@@ -1,0 +1,432 @@
+# 0049-rtti-lookup-table.patch — LO-OHOS "RTTI root fix" (2026-11-28, rtti-impl agent)
+#
+# Supersedes tree edit "0048" (abi.cxx non-unique high-bit hack). 0048 was reverted to
+# upstream `#if defined MACOSX` BEFORE this patch series: apply this patch to a tree
+# where bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx is upstream-pristine.
+#
+# Root cause (gdb-verified on the static aarch64 product): static musl builds have no
+# .dynsym and dlopen/dlsym is unusable, so the UNO bridge's Rtti::getRtti always falls
+# into heap synthesis of type_info; libc++abi compares RTTI by pointer while walking
+# the base chain (has_unambiguous_public_base), so `catch (const css::uno::Exception&)`
+# never matches UNO exceptions raised across the bridge (can_catch w0=0 depth=4), and
+# derived exception typeinfo is not even emitted into the binary (0 occurrences).
+#
+# Fix (mirrors upstream wasmbridgegen's EMSCRIPTEN exports mechanism): generate at
+# build time a table mapping the bare mangled names (e.g. N3com3sun4star3uno9ExceptionE)
+# of ALL UNO exception types (SORT_EXCEPTION_TYPE scanned from +udkapi +offapi .rdb) to
+# their real &typeid(T), compile it into the aarch64 bridge, and look it up in getRtti
+# before the synthetic fallback (which remains for unlisted types). Taking &typeid(T)
+# also forces emission of the real typeinfo objects. Registration requires opening the
+# four non-EMSCRIPTEN gates for wasmbridgegen (pre_BuildTools list, build-side module
+# dirs, Module_static target registration, Repository executable registry);
+# embindmaker stays EMSCRIPTEN-gated. CustomTarget_gcc3_wasm.mk is updated for the new
+# 4th output argument. Library_cpp_uno gates the new object on DISABLE_DYNLOADING=TRUE,
+# so dynamic builds are byte-identical to upstream.
+#
+[diff regenerated below - supersedes previous content]
+diff --git a/Repository.mk b/Repository.mk
+index 3a9b342e6..2c94c8908 100644
+--- a/Repository.mk
++++ b/Repository.mk
+@@ -33,7 +33,8 @@ $(eval $(call gb_Helper_register_executables,NONE, \
+ 	concat-deps \
+ 	cpp \
+ 	cppunittester \
+-	$(if $(or $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),$(filter EMSCRIPTEN,$(OS))),embindmaker wasmbridgegen) \
++	$(if $(or $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),$(filter EMSCRIPTEN,$(OS))),embindmaker) \
++	wasmbridgegen \
+ 	gbuildtojson \
+ 	$(if $(filter MSC,$(COM)), \
+ 		gcc-wrapper \
+diff --git a/RepositoryModule_build.mk b/RepositoryModule_build.mk
+index c39b65cf9..661f7a015 100644
+--- a/RepositoryModule_build.mk
++++ b/RepositoryModule_build.mk
+@@ -47,7 +47,7 @@ $(eval $(call gb_Module_add_moduledirs,cross_toolset,\
+ 	shell \
+ 	solenv \
+ 	soltools \
+-	$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),static) \
++	static \
+ 	stoc \
+ 	store \
+ 	tools \
+diff --git a/bridges/CustomTarget_gcc3_wasm.mk b/bridges/CustomTarget_gcc3_wasm.mk
+index 15506e0d1..0fbba24d0 100644
+--- a/bridges/CustomTarget_gcc3_wasm.mk
++++ b/bridges/CustomTarget_gcc3_wasm.mk
+@@ -25,6 +25,7 @@ $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports: \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/generated-cxx.cxx \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/generated-asm.s \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports \
++        $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/rtti-table.cxx \
+         +$(call gb_UnoApi_get_target,udkapi) +$(call gb_UnoApi_get_target,offapi)
+ 
+ # vim: set noet sw=4 ts=4:
+diff --git a/bridges/CustomTarget_rtti_table.mk b/bridges/CustomTarget_rtti_table.mk
+new file mode 100644
+index 000000000..c0c9468ae
+--- /dev/null
++++ b/bridges/CustomTarget_rtti_table.mk
+@@ -0,0 +1,37 @@
++# -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t; fill-column: 100 -*-
++#
++# This file is part of the LibreOffice project.
++#
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++#
++
++# LO-OHOS 0049: For builds without dynamic loading, generate a C++ table mapping the
++# mangled names of all UNO exception types to their real std::type_info objects (used
++# by bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx, whose dlsym-based RTTI lookup
++# cannot work without a dynamic symbol table). Mirrors CustomTarget_gcc3_wasm.mk,
++# which shows how wasmbridgegen is invoked; the cpp/asm/exp outputs are written
++# alongside but are not used for non-EMSCRIPTEN builds.
++
++$(eval $(call gb_CustomTarget_CustomTarget,bridges/rtti-table))
++
++$(eval $(call gb_CustomTarget_register_targets,bridges/rtti-table, \
++    rtti-table.cxx \
++))
++
++$(gb_CustomTarget_workdir)/bridges/rtti-table/rtti-table.cxx \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/generated-cxx.cxx \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/generated-asm.s \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/exports: \
++        $(call gb_Executable_get_target_for_build,wasmbridgegen) \
++        $(call gb_UnoApi_get_target,udkapi) \
++        $(call gb_UnoApi_get_target,offapi)
++	$(call gb_Executable_get_command,wasmbridgegen) \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/generated-cxx.cxx \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/generated-asm.s \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/exports \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/rtti-table.cxx \
++        +$(call gb_UnoApi_get_target,udkapi) +$(call gb_UnoApi_get_target,offapi)
++
++# vim: set noet sw=4 ts=4:
+diff --git a/bridges/Library_cpp_uno.mk b/bridges/Library_cpp_uno.mk
+index 94f17f014..be384d328 100644
+--- a/bridges/Library_cpp_uno.mk
++++ b/bridges/Library_cpp_uno.mk
+@@ -28,6 +28,21 @@ bridges_SELECTED_BRIDGE := gcc3_linux_aarch64
+ bridge_asm_objects := vtableslotcall
+ bridge_exception_objects := abi cpp2uno uno2cpp
+ 
++ifeq ($(DISABLE_DYNLOADING),TRUE)
++# LO-OHOS 0049: Builds without dynamic loading have no dynamic symbol table, so the
++# UNO bridge's dlsym-based RTTI lookup cannot work; use the build-time generated table
++# mapping the mangled names of all UNO exception types to their real std::type_info
++# objects instead (see bridges/CustomTarget_rtti_table.mk and
++# bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx):
++$(eval $(call gb_Library_add_generated_exception_objects,$(CPPU_ENV)_uno, \
++    CustomTarget/bridges/rtti-table/rtti-table \
++))
++# The generated table includes the C++ headers of all UNO exception types:
++$(eval $(call gb_Library_use_internal_comprehensive_api,$(CPPU_ENV)_uno, \
++    offapi \
++))
++endif
++
+ $(eval $(call gb_Library_add_exception_objects,$(CPPU_ENV)_uno, \
+     bridges/source/cpp_uno/$(bridges_SELECTED_BRIDGE)/callvirtualfunction, \
+     $(if $(HAVE_GCC_STACK_CLASH_PROTECTION),-fno-stack-clash-protection) \
+diff --git a/bridges/Module_bridges.mk b/bridges/Module_bridges.mk
+index a8a07c0e3..1c78f2173 100644
+--- a/bridges/Module_bridges.mk
++++ b/bridges/Module_bridges.mk
+@@ -25,6 +25,9 @@ $(eval $(call gb_Module_add_targets,bridges,\
+ 	    CustomTarget_gcc3_wasm \
+ 	    StaticLibrary_emscriptencxxabi \
+ 	) \
++	$(if $(DISABLE_DYNLOADING),$(if $(filter-out EMSCRIPTEN,$(OS)), \
++	    CustomTarget_rtti_table \
++	)) \
+ ))
+ 
+ ifeq (,$(filter build,$(gb_Module_SKIPTARGETS)))
+diff --git a/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx b/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
+index dcd27e95a..78451baf4 100644
+--- a/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
++++ b/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
+@@ -43,6 +43,16 @@
+ #include <osl/mutex.hxx>
+ #include <unordered_map>
+ 
++#if defined DISABLE_DYNLOADING
++// LO-OHOS 0049: For builds without dynamic loading there is no dynamic symbol table,
++// so the dlsym() lookup in Rtti::getRtti below always fails. Look up the build-time
++// generated table of real std::type_info objects for the UNO exception types instead
++// (defined in the generated CustomTarget/bridges/rtti-table/rtti-table.cxx):
++namespace bridges::cpp_uno::shared::rtti_table {
++std::type_info const * lookup(char const * unoMangledName);
++}
++#endif
++
+ namespace {
+ 
+ OUString toUnoName(char const * name) {
+@@ -107,6 +117,20 @@ std::type_info * Rtti::getRtti(typelib_TypeDescription const & type) {
+         std::type_info * rtti = static_cast<std::type_info *>(
+             dlsym(app_, sym.getStr()));
+         if (rtti == nullptr) {
++#if defined DISABLE_DYNLOADING
++            // LO-OHOS 0049: Static builds have no dynamic symbol table, so the dlsym()
++            // lookup above always fails; look up the real, build-time generated
++            // std::type_info for this exception type before the synthetic fallback below
++            // (the lookup must happen before the fallback's assert, so that non-exception
++            // types still hit it exactly as before):
++            if (std::type_info const * real
++                = bridges::cpp_uno::shared::rtti_table::lookup(
++                    sym.getStr() + std::strlen("_ZTI")))
++            {
++                rtti = const_cast<std::type_info *>(real);
++            } else
++#endif
++            {
+             char const * rttiName = strdup(sym.getStr() + std::strlen("_ZTI"));
+             if (rttiName == nullptr) {
+                 throw std::bad_alloc();
+@@ -131,6 +155,7 @@ std::type_info * Rtti::getRtti(typelib_TypeDescription const & type) {
+                     rttiName,
+                     static_cast<__cxxabiv1::__class_type_info *>(base));
+             }
++            }
+         }
+         i = map_.insert(Map::value_type(unoName, rtti)).first;
+     }
+diff --git a/solenv/gbuild/extensions/pre_BuildTools.mk b/solenv/gbuild/extensions/pre_BuildTools.mk
+index 8ea180faa..67aa4f4d5 100644
+--- a/solenv/gbuild/extensions/pre_BuildTools.mk
++++ b/solenv/gbuild/extensions/pre_BuildTools.mk
+@@ -16,7 +16,8 @@ gb_BUILD_TOOLS_executables = \
+ 		climaker \
+ 		cpp \
+ 		cppumaker \
+-		$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),embindmaker wasmbridgegen) \
++		$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),embindmaker) \
++		wasmbridgegen \
+ 		gencoll_rule \
+ 		genconv_dict \
+ 		$(if $(WITH_GALLERY_BUILD),gengal) \
+diff --git a/static/Module_static.mk b/static/Module_static.mk
+index 4c57b94d7..8a3eb22f1 100644
+--- a/static/Module_static.mk
++++ b/static/Module_static.mk
+@@ -30,6 +30,19 @@ endif
+ ifneq ($(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),)
+ $(eval $(call gb_Module_add_targets,static, \
+     Executable_embindmaker \
++))
++endif
++
++# LO-OHOS 0049: wasmbridgegen is also needed for cross builds without dynamic
++# loading, to generate the table of real std::type_info objects for all UNO
++# exception types (see bridges/CustomTarget_rtti_table.mk).  Register it on the
++# build side only: the host side has no codemaker module, so parsing
++# Executable_wasmbridgegen.mk there fails with "StaticLibrary/libcodemaker.a
++# not defined".  Keep in sync with the unconditional entry in
++# solenv/gbuild/extensions/pre_BuildTools.mk (which is evaluated on the build
++# side only anyway).
++ifeq ($(gb_Side),build)
++$(eval $(call gb_Module_add_targets,static, \
+     Executable_wasmbridgegen \
+ ))
+ endif
+diff --git a/static/source/wasmbridgegen/wasmbridgegen.cxx b/static/source/wasmbridgegen/wasmbridgegen.cxx
+index 2fd3d5d29..d27f7f871 100644
+--- a/static/source/wasmbridgegen/wasmbridgegen.cxx
++++ b/static/source/wasmbridgegen/wasmbridgegen.cxx
+@@ -12,6 +12,7 @@
+ #include <algorithm>
+ #include <cassert>
+ #include <cstdlib>
++#include <cstring>
+ #include <fstream>
+ #include <ios>
+ #include <iostream>
+@@ -49,12 +50,13 @@ namespace
+ {
+     std::cerr
+         << "Usage:\n\n"
+-           "  wasmbridgegen <cpp-output> <asm-output> <exp-output> <registries>\n\n"
++           "  wasmbridgegen <cpp-output> <asm-output> <exp-output> <rtti-table-output> <registries>\n\n"
+            "where each <registry> is '+' (primary) or ':' (secondary), followed by: either a\n"
+            "new- or legacy-format .rdb file, a single .idl file, or a root directory of an\n"
+            ".idl file tree.  For all primary registries, Wasm UNO bridge code is written to\n"
+-           "<cpp-output>/<asm-output>, and to-be-exported exception RTTI symbols are written\n"
+-           "to <exp-output>.\n";
++           "<cpp-output>/<asm-output>, to-be-exported exception RTTI symbols are written\n"
++           "to <exp-output>, and a C++ table mapping the mangled names of the UNO exception\n"
++           "types to their std::type_info objects is written to <rtti-table-output>.\n";
+     std::exit(EXIT_FAILURE);
+ }
+ 
+@@ -611,6 +613,75 @@ OString computeRttiSymbol(std::vector<OUString> const& path, OUString const& id)
+     return buf.makeStringAndClear();
+ }
+ 
++// LO-OHOS 0049: For builds without dynamic loading, generate a table mapping the mangled
++// names of all UNO exception types to their real std::type_info objects. Parse the
++// <length><name> segments of the part of a mangled RTTI symbol like
++// "__ZTIN3com3sun4star3uno9ExceptionE" that follows the "__ZTI" prefix (i.e.,
++// "N3com3sun4star3uno9ExceptionE") into "com", "sun", "star", "uno", "Exception":
++std::vector<std::string> parseRttiSymbolSegments(std::string const & symbol)
++{
++    std::vector<std::string> segments;
++    std::size_t i = 0;
++    bool const nested = !symbol.empty() && symbol[0] == 'N';
++    if (nested)
++    {
++        ++i;
++    }
++    for (;;)
++    {
++        if (i == symbol.length())
++        {
++            break;
++        }
++        if (nested && symbol[i] == 'E')
++        {
++            ++i;
++            assert(i == symbol.length());
++            break;
++        }
++        assert(symbol[i] >= '0' && symbol[i] <= '9');
++        std::size_t n = 0;
++        while (i < symbol.length() && symbol[i] >= '0' && symbol[i] <= '9')
++        {
++            n = 10 * n + static_cast<std::size_t>(symbol[i] - '0');
++            ++i;
++        }
++        assert(n != 0 && i + n <= symbol.length());
++        segments.push_back(symbol.substr(i, n));
++        i += n;
++    }
++    assert(!segments.empty());
++    return segments;
++}
++
++std::string toCxxName(std::vector<std::string> const & segments)
++{
++    std::string name("::");
++    for (std::size_t i = 0; i != segments.size(); ++i)
++    {
++        if (i != 0)
++        {
++            name += "::";
++        }
++        name += segments[i];
++    }
++    return name;
++}
++
++std::string toIncludeName(std::vector<std::string> const & segments)
++{
++    std::string name;
++    for (std::size_t i = 0; i != segments.size(); ++i)
++    {
++        if (i != 0)
++        {
++            name += "/";
++        }
++        name += segments[i];
++    }
++    return name + ".hpp";
++}
++
+ void scan(rtl::Reference<TypeManager> const& manager,
+           rtl::Reference<unoidl::MapCursor> const& cursor, std::vector<OUString>& path,
+           std::set<OString>& callSignatures, std::set<OString>& slotSignatures,
+@@ -667,15 +738,16 @@ SAL_IMPLEMENT_MAIN()
+     try
+     {
+         auto const args = rtl_getAppCommandArgCount();
+-        if (args < 3)
++        if (args < 4)
+         {
+             badUsage();
+         }
+         auto const cppPathname = getPathnameArgument(0);
+         auto const asmPathname = getPathnameArgument(1);
+         auto const expPathname = getPathnameArgument(2);
++        auto const rttiTablePathname = getPathnameArgument(3);
+         rtl::Reference<TypeManager> mgr(new TypeManager);
+-        for (sal_uInt32 i = 3; i != args; ++i)
++        for (sal_uInt32 i = 4; i != args; ++i)
+         {
+             auto const & [ uri, primary ] = parseRegistryArgument(i);
+             try
+@@ -1025,6 +1097,71 @@ SAL_IMPLEMENT_MAIN()
+             std::cerr << "Failed to write \"" << expPathname << "\"\n";
+             std::exit(EXIT_FAILURE);
+         }
++        std::ofstream rttiTableOut(
++            rttiTablePathname, std::ios_base::out | std::ios_base::trunc);
++        if (!rttiTableOut)
++        {
++            std::cerr << "Cannot open \"" << rttiTablePathname << "\" for writing\n";
++            std::exit(EXIT_FAILURE);
++        }
++        rttiTableOut << "// Generated by wasmbridgegen; do not edit.\n"
++                        "// " << rttis.size() << " UNO exception types\n"
++                        "#include <sal/config.h>\n"
++                        "\n"
++                        "#include <cstring>\n"
++                        "#include <typeinfo>\n"
++                        "\n";
++        {
++            std::set<std::string> includes;
++            for (auto const& rtti : rttis)
++            {
++                includes.insert(toIncludeName(parseRttiSymbolSegments(
++                    std::string(rtti.getStr() + std::strlen("__ZTI")))));
++            }
++            for (auto const& include : includes)
++            {
++                rttiTableOut << "#include \"" << include << "\"\n";
++            }
++        }
++        rttiTableOut << "\n"
++                        "namespace {\n"
++                        "struct RttiTableEntry\n"
++                        "{\n"
++                        "    char const * mangledName;\n"
++                        "    std::type_info const * typeInfo;\n"
++                        "};\n"
++                        "RttiTableEntry const rttiTable[] = {\n";
++        for (auto const& rtti : rttis)
++        {
++            std::string const mangled(rtti.getStr() + std::strlen("__ZTI"));
++            rttiTableOut << "    { \"" << mangled << "\", &typeid("
++                         << toCxxName(parseRttiSymbolSegments(mangled))
++                         << ") },\n";
++        }
++        rttiTableOut << "};\n"
++                        "} // namespace\n"
++                        "\n"
++                        "namespace bridges::cpp_uno::shared::rtti_table {\n"
++                        "\n"
++                        "std::type_info const * lookup(char const * unoMangledName)\n"
++                        "{\n"
++                        "    for (auto const & entry : rttiTable)\n"
++                        "    {\n"
++                        "        if (std::strcmp(entry.mangledName, unoMangledName) == 0)\n"
++                        "        {\n"
++                        "            return entry.typeInfo;\n"
++                        "        }\n"
++                        "    }\n"
++                        "    return nullptr;\n"
++                        "}\n"
++                        "\n"
++                        "}\n";
++        rttiTableOut.close();
++        if (!rttiTableOut)
++        {
++            std::cerr << "Failed to write \"" << rttiTablePathname << "\"\n";
++            std::exit(EXIT_FAILURE);
++        }
+         return EXIT_SUCCESS;
+     }
+     catch (unoidl::FileFormatException const& e)

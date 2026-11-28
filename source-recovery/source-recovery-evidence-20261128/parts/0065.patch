@@ -1,0 +1,13 @@
+diff --git a/external/libwps/ExternalProject_libwps.mk b/external/libwps/ExternalProject_libwps.mk
+index 5ff5997f6..2ee2f50c6 100644
+--- a/external/libwps/ExternalProject_libwps.mk
++++ b/external/libwps/ExternalProject_libwps.mk
+@@ -53,7 +53,7 @@ $(call gb_ExternalProject_get_state_target,libwps,build) :
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 			$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/lib/.libs/libwps-0.4.4.dylib \
+ 		) \

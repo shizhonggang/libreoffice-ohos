@@ -1,0 +1,17 @@
+diff --git a/uui/source/masterpasscrtdlg.cxx b/uui/source/masterpasscrtdlg.cxx
+index fa1061eb9..aa1d9cd02 100644
+--- a/uui/source/masterpasscrtdlg.cxx
++++ b/uui/source/masterpasscrtdlg.cxx
+@@ -35,8 +35,12 @@ IMPL_LINK_NOARG(MasterPasswordCreateDialog, EditHdl_Impl, weld::Entry&, void)
+ {
+     OUString aPasswordText = m_xEDMasterPasswordCrt->get_text();
+     m_xOKBtn->set_sensitive(aPasswordText.getLength() >= 1);
++#if defined(DISABLE_DYNLOADING)
++    m_xPasswdStrengthBar->set_visible(false);
++#else
+     m_xPasswdStrengthBar->set_percentage(
+         SvPasswordHelper::GetPasswordStrengthPercentage(aPasswordText));
++#endif
+ 
+     if(m_oPasswordPolicy)
+     {

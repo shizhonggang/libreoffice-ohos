@@ -1,0 +1,13 @@
+diff --git a/external/redland/ExternalPackage_redland.mk b/external/redland/ExternalPackage_redland.mk
+index 8c35d850e..f550ed212 100644
+--- a/external/redland/ExternalPackage_redland.mk
++++ b/external/redland/ExternalPackage_redland.mk
+@@ -11,7 +11,7 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,redland,redland))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,redland,redland))
+ 
+-ifeq ($(OS),MACOSX)
++ifeq ($(OS)-$(DISABLE_DYNLOADING),MACOSX-)
+ $(eval $(call gb_ExternalPackage_add_file,redland,$(LIBO_LIB_FOLDER)/librdf-lo.$(REDLAND_MAJOR).dylib,src/.libs/librdf-lo.$(REDLAND_MAJOR).dylib))
+ else ifeq ($(COM),MSC)
+ $(eval $(call gb_ExternalPackage_add_file,redland,$(LIBO_LIB_FOLDER)/librdf.dll,src/.libs/librdf.dll))

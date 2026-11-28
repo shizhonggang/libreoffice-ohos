@@ -1,0 +1,53 @@
+diff --git a/desktop/Executable_soffice_bin.mk b/desktop/Executable_soffice_bin.mk
+index 5987a9a4d..5b9c2a4b4 100644
+--- a/desktop/Executable_soffice_bin.mk
++++ b/desktop/Executable_soffice_bin.mk
+@@ -24,9 +24,37 @@ $(eval $(call gb_Executable_use_libraries,soffice_bin,\
+     sofficeapp \
+ ))
+ 
++ifeq ($(DISABLE_DYNLOADING),TRUE)
++$(eval $(call gb_Executable_add_defs,soffice_bin,-DDSH_STATIC_LOK))
++# Keep the owned helper on the same C++17 filesystem API as the dynamic build.
++$(eval $(call gb_Executable_add_cxxflags,soffice_bin,$(if $(filter MSC,$(COM)),-std:c++17,-std=c++17)))
++$(eval $(call gb_Executable_add_exception_objects,soffice_bin,\
++    desktop/source/app/dsh_native_worker \
++))
++ifeq ($(OS),MACOSX)
++$(eval $(call gb_Executable_use_system_darwin_frameworks,soffice_bin,CoreFoundation CoreText))
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,\
++    -Wl$(COMMA)-ObjC -Wl$(COMMA)-dead_strip -Wl$(COMMA)-exported_symbol$(COMMA)_main \
++    -Wl$(COMMA)-map$(COMMA)$(WORKDIR)/dsh-native-static.map \
++))
++ifeq ($(CPUNAME),X86_64)
++# The Intel UNO bridge needs canonical exception RTTI from dlsym for catch matching.
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,\
++    -Wl$(COMMA)-exported_symbol$(COMMA)'__ZTIN3com3sun4star*' \
++))
++endif
++else ifeq ($(OS),WNT)
++$(eval $(call gb_Executable_use_system_win32_libs,soffice_bin,gdi32))
++$(eval $(call gb_Executable_add_nativeres,soffice_bin,vcl/salsrc))
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,/OPT:REF /OPT:ICF /INCREMENTAL:NO /MAP:$(WORKDIR)/dsh-native-static.map))
++else
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,-Wl$(COMMA)--gc-sections -Wl$(COMMA)--exclude-libs$(COMMA)ALL -Wl$(COMMA)-Map=$(WORKDIR)/dsh-native-static.map))
++endif
++else
+ $(eval $(call gb_Executable_add_cobjects,soffice_bin,\
+     desktop/source/app/main \
+ ))
++endif
+ 
+ ifeq ($(OS),EMSCRIPTEN)
+ $(call gb_LinkTarget_get_target,$(call gb_Executable_get_linktarget,soffice_bin)) : $(gb_CustomTarget_workdir)/static/emscripten_fs_image/soffice.data.js.link
+@@ -40,7 +68,10 @@ ifeq ($(OS),WNT)
+ 
+ $(eval $(call gb_Executable_set_targettype_gui,soffice_bin,NO))
+ 
++# Static VCL supplies the process icon and cursors; desktop icons overlap its IDs.
++ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_Executable_add_nativeres,soffice_bin,sofficebin/officeloader))
++endif
+ 
+ $(eval $(call gb_Executable_add_default_nativeres,soffice_bin,$(PRODUCTNAME)))
+ 

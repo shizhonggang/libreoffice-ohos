@@ -1,0 +1,13 @@
+diff --git a/external/liborcus/Library_orcus.mk b/external/liborcus/Library_orcus.mk
+index f6243e4e0..7c7560827 100644
+--- a/external/liborcus/Library_orcus.mk
++++ b/external/liborcus/Library_orcus.mk
+@@ -32,7 +32,7 @@ $(eval $(call gb_Library_set_include,orcus,\
+ $(eval $(call gb_Library_add_defs,orcus,\
+ 	-DHAVE_FILESYSTEM \
+ 	-DBOOST_ALL_NO_LIB \
+-	-D__ORCUS_BUILDING_DLL \
++	$(if $(DISABLE_DYNLOADING),-D__ORCUS_STATIC_LIB -D__ORCUS_PSR_STATIC_LIB,-D__ORCUS_BUILDING_DLL) \
+ 	-D__ORCUS_GNUMERIC \
+ 	-D__ORCUS_ODS \
+ 	-D__ORCUS_XLSX \

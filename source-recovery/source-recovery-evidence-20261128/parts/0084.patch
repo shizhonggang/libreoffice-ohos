@@ -1,0 +1,13 @@
+diff --git a/external/skia/Library_skia.mk b/external/skia/Library_skia.mk
+index 2c4275d03..a70e75de5 100644
+--- a/external/skia/Library_skia.mk
++++ b/external/skia/Library_skia.mk
+@@ -19,7 +19,7 @@ $(eval $(call gb_Library_use_clang,skia))
+ 
+ $(eval $(call gb_Library_add_defs,skia,\
+     -DSKIA_IMPLEMENTATION=1 \
+-    -DSKIA_DLL \
++    $(if $(DISABLE_DYNLOADING),,-DSKIA_DLL) \
+     -DSK_USER_CONFIG_HEADER="<config_skia.h>" \
+     $(if $(filter INTEL,$(CPUNAME)),$(if $(filter WNT,$(OS)),-DSK_CPU_SSE_LEVEL=SK_CPU_SSE_LEVEL_SSE2,-DSK_CPU_SSE_LEVEL=0)) \
+     $(if $(filter X86_64,$(CPUNAME)),-DSK_CPU_SSE_LEVEL=SK_CPU_SSE_LEVEL_SSE2) \

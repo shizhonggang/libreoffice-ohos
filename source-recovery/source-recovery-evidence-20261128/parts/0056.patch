@@ -1,0 +1,13 @@
+diff --git a/external/libstaroffice/Library_staroffice.mk b/external/libstaroffice/Library_staroffice.mk
+index bb90b7d9c..5efe09434 100644
+--- a/external/libstaroffice/Library_staroffice.mk
++++ b/external/libstaroffice/Library_staroffice.mk
+@@ -27,7 +27,7 @@ $(eval $(call gb_Library_set_include,staroffice,\
+ 
+ $(eval $(call gb_Library_add_defs,staroffice,\
+ 	-DBUILD_STOFF \
+-	-D_WINDLL \
++	$(if $(DISABLE_DYNLOADING),,-D_WINDLL) \
+ 	-DNDEBUG \
+ ))
+ 

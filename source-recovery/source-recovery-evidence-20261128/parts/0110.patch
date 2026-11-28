@@ -1,0 +1,15 @@
+diff --git a/sfx2/source/inc/appdata.hxx b/sfx2/source/inc/appdata.hxx
+index 76a3bc9fe..1bb36f281 100644
+--- a/sfx2/source/inc/appdata.hxx
++++ b/sfx2/source/inc/appdata.hxx
+@@ -98,8 +98,10 @@ public:
+                                 maObjShells;
+     std::unique_ptr<SfxBasicManagerHolder>
+                                 pBasicManager;
++#if HAVE_FEATURE_SCRIPTING
+     std::unique_ptr<SfxBasicManagerCreationListener>
+                                 pBasMgrListener;
++#endif
+     SfxViewFrame*               pViewFrame;
+     std::optional<SfxSlotPool>  pSlotPool;
+     std::optional<SfxDispatcher>

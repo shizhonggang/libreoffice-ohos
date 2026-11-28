@@ -1,0 +1,13 @@
+diff --git a/external/libwpg/Library_wpg.mk b/external/libwpg/Library_wpg.mk
+index 7255db70d..1793378d5 100644
+--- a/external/libwpg/Library_wpg.mk
++++ b/external/libwpg/Library_wpg.mk
+@@ -26,7 +26,7 @@ $(eval $(call gb_Library_set_include,wpg,\
+ 
+ $(eval $(call gb_Library_add_defs,wpg,\
+ 	-DBOOST_ALL_NO_LIB \
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DLIBWPG_BUILD \
+ 	-DNDEBUG \
+ ))

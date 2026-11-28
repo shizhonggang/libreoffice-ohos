@@ -1,0 +1,35 @@
+diff --git a/bridges/source/cpp_uno/shared/vtablefactory.cxx b/bridges/source/cpp_uno/shared/vtablefactory.cxx
+index d8dd48977..68f588a87 100644
+--- a/bridges/source/cpp_uno/shared/vtablefactory.cxx
++++ b/bridges/source/cpp_uno/shared/vtablefactory.cxx
+@@ -260,7 +260,29 @@ bool VtableFactory::createBlock(Block &block, sal_Int32 slotCount) const
+     osl::Security aSecurity;
+     OString strDirectory;
+     OUString strURLDirectory;
+-    if (aSecurity.getHomeDir(strURLDirectory))
++    /* AirWord 0036(__OHOS__) 2026-10-03: app uid has no passwd entry on OHOS ->
++     * osl_getCurrentSecurity() returns null -> getHomeDir() always fails ->
++     * mkstemp falls back to hardcoded "/tmp", which does not exist in the app
++     * sandbox. Prefer TMPDIR (the app shell points it at the sandbox cache dir)
++     * via the TMPDIR-aware osl_getTempDirURL (sal/osl/unx/tempfile.cxx). */
++#ifdef __OHOS__
++    {
++        const char* dbg = getenv("TMPDIR");
++        fprintf(stderr, "AIRWORD-VTF: TMPDIR=%s\n", dbg ? dbg : "(null)");
++        OUString tmpURL;
++        oslFileError urlErr = osl_getTempDirURL(&tmpURL.pData);
++        fprintf(stderr, "AIRWORD-VTF: getTempDirURL err=%d\n", (int)urlErr);
++        if (urlErr == osl_File_E_None) {
++            OUString s;
++            if (osl::File::getSystemPathFromFileURL(tmpURL, s)
++                == osl::FileBase::E_None) {
++                strDirectory = OUStringToOString(s, osl_getThreadTextEncoding());
++            }
++        }
++        fprintf(stderr, "AIRWORD-VTF: strDirectory=%s\n", strDirectory.getStr());
++    }
++#endif
++    if (strDirectory.isEmpty() && aSecurity.getHomeDir(strURLDirectory))
+     {
+         OUString s;
+         osl::File::getSystemPathFromFileURL(strURLDirectory, s);

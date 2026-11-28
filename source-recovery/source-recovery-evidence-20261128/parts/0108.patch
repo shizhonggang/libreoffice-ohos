@@ -1,0 +1,30 @@
+diff --git a/sfx2/source/appl/appdata.cxx b/sfx2/source/appl/appdata.cxx
+index ab18e7f7e..43c60d9b0 100644
+--- a/sfx2/source/appl/appdata.cxx
++++ b/sfx2/source/appl/appdata.cxx
+@@ -43,6 +43,7 @@ using ::com::sun::star::uno::XInterface;
+ 
+ static BasicDLL* pBasic = nullptr;
+ 
++#if HAVE_FEATURE_SCRIPTING
+ class SfxBasicManagerCreationListener : public ::basic::BasicManagerCreationListener
+ {
+ private:
+@@ -69,13 +70,17 @@ void SfxBasicManagerCreationListener::onBasicManagerCreated( const Reference< XM
+         m_rAppData.OnApplicationBasicManagerCreated( _rBasicManager );
+ }
+ 
++#endif
++
+ SfxAppData_Impl::SfxAppData_Impl()
+     : pPool(nullptr)
+     , pProgress(nullptr)
+     , nDocModalMode(0)
+     , nRescheduleLocks(0)
+     , pBasicManager( new SfxBasicManagerHolder )
++#if HAVE_FEATURE_SCRIPTING
+     , pBasMgrListener( new SfxBasicManagerCreationListener( *this ) )
++#endif
+     , pViewFrame( nullptr )
+     , bDowning( true )
+     , bInQuit( false )

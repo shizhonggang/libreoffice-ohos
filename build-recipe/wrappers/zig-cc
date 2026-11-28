@@ -1,0 +1,36 @@
+#!/bin/bash
+# ohos step2 wrapper: zig cc -target aarch64-linux-musl   (drops GNU-isms zig driver rejects)
+set -eu
+: "${LIBREOFFICE_OHOS_ROOT:?set LIBREOFFICE_OHOS_ROOT to the ~/libreoffice-ohos path}"
+TC=$LIBREOFFICE_OHOS_ROOT/toolchain
+ZIG=$TC/zig/zig-x86_64-linux-0.15.2/zig
+export ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-$TC/zig-cache}
+export ZIG_LOCAL_CACHE_DIR=${ZIG_LOCAL_CACHE_DIR:-$TC/zig-cache}
+args=()
+for a in "$@"; do
+  case "$a" in
+    -Wl,-rpath-link,*|-Wl,-rpath-link=*|-Wl,-rpath,*|-Wl,-rpath=*) continue ;;
+    -Wl,--enable-new-dtags|-Wl,--disable-new-dtags|-Wl,-O?*) continue ;;
+    -Wl,--sysroot=*|-Wl,--hash-style=*|-Wl,--gdb-index) continue ;;
+    -Wl,-noinhibit-exec|-Wl,--noinhibit-exec|--noinhibit-exec) continue ;;
+    -Wl,--exclude-libs,*|-Wl,--exclude-libs=*|--exclude-libs=*) continue ;;
+    -Wl,-Map,*|-Wl,-Map=*) continue ;;
+    -fuse-ld=*|-static-libgcc|-static-libstdc++|-static-libasan) continue ;;
+    -U?*) args+=("-D${a#-U}=0"); continue ;;
+    -U) continue ;;
+    -Wp,*)
+      IFS=',' read -ra parts <<< "${a#-Wp,}"
+      for p in "${parts[@]}"; do
+        case "$p" in
+          -U*) args+=("-D${p#-U}=0") ;;
+          -D*) args+=("$p") ;;
+          -I*) args+=("-I${p#-I}") ;;
+          *) : ;;
+        esac
+      done
+      continue ;;
+    \$*) echo "zig-cc wrapper: dropping unexpanded arg '$a'" >&2; continue ;;
+  esac
+  args+=("$a")
+done
+exec "$ZIG" cc -target aarch64-linux-musl "${args[@]}"

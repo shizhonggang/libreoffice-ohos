@@ -1,0 +1,16 @@
+diff --git a/include/comphelper/asyncnotification.hxx b/include/comphelper/asyncnotification.hxx
+index d5c0124e2..1e381ee71 100644
+--- a/include/comphelper/asyncnotification.hxx
++++ b/include/comphelper/asyncnotification.hxx
+@@ -216,7 +216,11 @@ namespace comphelper
+         const EventObjectType& getEventObject() const { return m_aEvent; }
+     };
+ 
++#if defined(_MSC_VER)
++    extern template class COMPHELPER_DLLPUBLIC EventHolder<css::document::DocumentEvent>;
++#else
+     extern template class EventHolder<css::document::DocumentEvent>;
++#endif
+     using DocumentEventHolder = EventHolder<css::document::DocumentEvent>;
+ 
+     COMPHELPER_DLLPUBLIC void JoinAsyncEventNotifiers();

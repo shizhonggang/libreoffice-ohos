@@ -1,0 +1,25 @@
+diff --git a/cppuhelper/source/paths.cxx b/cppuhelper/source/paths.cxx
+index 171a30135..c2cb8d481 100644
+--- a/cppuhelper/source/paths.cxx
++++ b/cppuhelper/source/paths.cxx
+@@ -27,6 +27,7 @@
+ #include <osl/file.hxx>
+ #include <osl/module.hxx>
+ #include <rtl/ustring.hxx>
++#include <rtl/bootstrap.hxx>
+ #include <sal/types.h>
+ #include <o3tl/string_view.hxx>
+ 
+@@ -52,6 +53,12 @@ OUString get_this_libpath() {
+ }
+ 
+ OUString cppu::getUnoIniUri() {
++#if defined(DISABLE_DYNLOADING) && (defined(MACOSX) || defined(_WIN32) || defined(LINUX))
++    // LOK supplies the installation root; the static helper can live outside it.
++    OUString baseUri;
++    if (rtl::Bootstrap::get(u"BRAND_BASE_DIR"_ustr, baseUri))
++        return baseUri + "/" LIBO_URE_ETC_FOLDER "/" SAL_CONFIGFILE("uno");
++#endif
+ #if defined ANDROID
+     // Wouldn't it be lovely to avoid this ugly hard-coding.
+     // The problem is that the 'create_bootstrap_macro_expander_factory()'

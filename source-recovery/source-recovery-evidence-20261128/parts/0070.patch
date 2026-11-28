@@ -1,0 +1,13 @@
+diff --git a/external/lpsolve/UnpackedTarball_lpsolve.mk b/external/lpsolve/UnpackedTarball_lpsolve.mk
+index 167c14862..916b209ba 100644
+--- a/external/lpsolve/UnpackedTarball_lpsolve.mk
++++ b/external/lpsolve/UnpackedTarball_lpsolve.mk
+@@ -23,6 +23,8 @@ $(eval $(call gb_UnpackedTarball_add_patches,lpsolve,\
+ 
+ ifeq ($(OS_FOR_BUILD),WNT)
+ 
++$(eval $(call gb_UnpackedTarball_add_file,lpsolve,lpsolve55/cvc6-static.bat,external/lpsolve/cvc6-static.bat))
++
+ $(eval $(call gb_UnpackedTarball_set_patchflags,lpsolve,--binary))
+ $(eval $(call gb_UnpackedTarball_add_patches,lpsolve,\
+ 	external/lpsolve/lp_solve_5.5-windows.patch \

@@ -1,0 +1,55 @@
+From: AirWord OHOS port
+Date: 2026-10-04
+Subject: [PATCH] bridges gcc3_linux_aarch64: inline ic/dcache maintenance in flushCode under __OHOS__
+
+Root cause chain (2026-10-04 Mate60Pro, com.airword.app): first frame renders
+fine, ~4s later SIGSEGV pc=0 in VtableFactory::flushCode+128 during
+Desktop::SynchronizeExtensionRepositories -> PackageManagerImpl::
+initRegistryBackends -> ucpfile throw_handler -> cppu::throwException ->
+uno2cppMapping -> CppInterfaceProxy::create -> getVtables -> flushCode.
+Disassembly of the shipped libgcc3_uno.so shows flushCode resolves
+__clear_cache via dlsym(RTLD_DEFAULT) into a static slot and calls it
+without a null check; on OHOS musl nothing exports __clear_cache (glibc
+compat symbol) and loader namespace isolation also hides NDK libgcc
+candidates, so the slot stays NULL and the first UNO proxy vtable flush
+branches to zero. __builtin___clear_cache is not a way out either: this
+toolchain emits it as an external call to the same __clear_cache.
+Fix (ported from the snapshot-v4-M0 P34 variant that never landed on the
+live tree): read CTR_EL0 for line sizes, do dc cvau to PoU + ic ivau +
+dsb ish + isb inline -- zero external symbol dependency.
+
+---
+--- a/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx
++++ b/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx
+@@ -583,7 +583,30 @@
+ void bridges::cpp_uno::shared::VtableFactory::flushCode(
+     unsigned char const * begin, unsigned char const * end)
+ {
+-#if !defined ANDROID && !defined MACOSX
++#if defined(__OHOS__)
++    /* AirWord 0038(2026-10-04 Mate60Pro 实证): OHOS musl 不导出 __clear_cache
++     * (glibc 兼容符号)，加载器命名空间隔离也挡住 NDK libgcc 候选——dlsym
++     * 静态槽位恒 NULL 且原代码不判空，首个 UNO proxy vtable flush 即 blr 0
++     * (pc=0 SIGSEGV，触发链 = throwException→CppInterfaceProxy::create)。
++     * __builtin___clear_cache 在本工具链下同样只生成 __clear_cache 外部
++     * 调用而非内联序列。直接内联缓存维护指令（CTR_EL0 取行宽：dc cvau
++     * 到 PoU + ic ivau + dsb/isb）。 */
++    {
++        unsigned long ctr;
++        __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr));
++        std::size_t const dline = std::size_t(4) << ((ctr >> 16) & 0xf);
++        std::size_t const iline = std::size_t(4) << (ctr & 0xf);
++        __asm__ volatile("dsb ish" : : : "memory");
++        for (unsigned char const * p = begin; p < end; p += dline) {
++            __asm__ volatile("dc cvau, %0" : : "r"(p) : "memory");
++        }
++        __asm__ volatile("dsb ish" : : : "memory");
++        for (unsigned char const * p = begin; p < end; p += iline) {
++            __asm__ volatile("ic ivau, %0" : : "r"(p) : "memory");
++        }
++        __asm__ volatile("dsb ish; isb" : : : "memory");
++    }
++#elif !defined ANDROID && !defined MACOSX
+     static void (*clear_cache)(unsigned char const *, unsigned char const *)
+         = reinterpret_cast<void (*)(unsigned char const *, unsigned char const *)>
+             (dlsym(RTLD_DEFAULT, "__clear_cache"));

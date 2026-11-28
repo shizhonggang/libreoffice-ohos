@@ -1,0 +1,14 @@
+diff --git a/bridges/Module_bridges.mk b/bridges/Module_bridges.mk
+index a8a07c0e3..1c78f2173 100644
+--- a/bridges/Module_bridges.mk
++++ b/bridges/Module_bridges.mk
+@@ -25,6 +25,9 @@ $(eval $(call gb_Module_add_targets,bridges,\
+ 	    CustomTarget_gcc3_wasm \
+ 	    StaticLibrary_emscriptencxxabi \
+ 	) \
++	$(if $(DISABLE_DYNLOADING),$(if $(filter-out EMSCRIPTEN,$(OS)), \
++	    CustomTarget_rtti_table \
++	)) \
+ ))
+ 
+ ifeq (,$(filter build,$(gb_Module_SKIPTARGETS)))

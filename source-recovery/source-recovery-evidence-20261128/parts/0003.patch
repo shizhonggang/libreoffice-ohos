@@ -1,0 +1,13 @@
+diff --git a/RepositoryModule_build.mk b/RepositoryModule_build.mk
+index c39b65cf9..661f7a015 100644
+--- a/RepositoryModule_build.mk
++++ b/RepositoryModule_build.mk
+@@ -47,7 +47,7 @@ $(eval $(call gb_Module_add_moduledirs,cross_toolset,\
+ 	shell \
+ 	solenv \
+ 	soltools \
+-	$(if $(filter EMSCRIPTEN,$(BUILD_TYPE_FOR_HOST)),static) \
++	static \
+ 	stoc \
+ 	store \
+ 	tools \

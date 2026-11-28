@@ -1,0 +1,22 @@
+diff --git a/include/basic/sbstar.hxx b/include/basic/sbstar.hxx
+index 0da1bbc13..bbe3c7277 100644
+--- a/include/basic/sbstar.hxx
++++ b/include/basic/sbstar.hxx
+@@ -26,7 +26,7 @@
+ #include <tools/link.hxx>
+ 
+ #include <basic/sbdef.hxx>
+-#include <basic/basicdllapi.h>
++#include <basic/scriptingdllapi.h>
+ 
+ namespace com::sun::star::frame { class XModel; }
+ namespace com::sun::star::script { struct ModuleInfo; }
+@@ -35,7 +35,7 @@ class ErrCode;
+ class ErrCodeMsg;
+ class SbMethod;
+ 
+-class BASIC_DLLPUBLIC StarBASIC final : public SbxObject
++class BASIC_SCRIPTING_DLLPUBLIC StarBASIC final : public SbxObject
+ {
+     friend class SbiScanner;
+     friend class SbiExpression; // Access to RTL

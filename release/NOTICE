@@ -1,0 +1,111 @@
+libreoffice-ohos — NOTICE
+=========================
+
+PUBLIC BINARY DISTRIBUTION STATUS: BLOCKED (2026-11-28)
+This notice records recovered attribution. It is not a legal assurance, a
+complete corresponding-source offer, or evidence that the existing binary
+archives contain these newly collected materials. Do not publish those
+archives until the gates in license-materials/README.md are closed.
+
+1. Origin and licenses
+----------------------
+The headless engine is derived from LibreOffice/core 26.8.0.3, observed
+revision bce0998afefdbc355585ca324285661a2170ba77:
+https://github.com/LibreOffice/core
+LibreOffice source files carry their own copyright and license notices.
+Covered LibreOffice modifications are subject to MPL-2.0; see LICENSE.
+The executable also incorporates separately licensed third-party code;
+MPL-2.0 is not a blanket license for every byte of the distribution.
+
+Build integration and worker provenance:
+https://github.com/deepseek-ai/dsh-libreoffice-kit
+Observed revision b19bb73c74ed893b8a5d1716d32df32a113ed31b.
+Retain that project's actual per-file notices and license. Source snapshots
+and incomplete recovery records are in source-recovery/, not a verified
+complete release source package. MODIFICATIONS.md describes the port but
+is not proof that all build-affecting changes have been recovered.
+
+Our separately authored scripts and documentation are under LICENSE-MIT;
+this does not relicense upstream, third-party or copied material.
+LibreOffice is a registered trademark of The Document Foundation.
+This independent build is not affiliated with or endorsed by it. No
+trademark permission is asserted by the MPL or by this notice.
+
+The community HarmonyOS port informed the cache-maintenance technique:
+https://gitcode.com/Andy88/Harmony-LibreOffice
+Provenance of the reference patches is now verified (2026-11-28): the four
+files under patches/reference/airword/ are byte-identical to upstream
+patches/core/ at commit 3c4c0a9a2b79879704d6f7ba1b40c3b05ad6a93c, and are
+treated as MPL-2.0 because they modify MPL-2.0-covered LibreOffice source
+files (that repository's README likewise states MPL-2.0 for LibreOffice).
+The upstream repository carries no standalone LICENSE file and declares no
+license for its own glue code; none of that glue code is redistributed here,
+so no rights in it are relied upon. The delivered 0038 flushCode patch is an
+independent rewrite of the same technique, not copied upstream text.
+Evidence and per-file SHA-256: patches/reference/airword/PROVENANCE.md.
+
+2. Third-party attribution and license texts
+------------------------------------------
+See THIRD-PARTY-NOTICES.md and the recovered license-materials/ directory
+(at repository root, one level above release/ during preparation).
+Retain lo/LICENSE (LibreOffice's full aggregate license text) in the final
+binary layout; the collected copy is license-materials/libreoffice/LICENSE.
+The aggregate includes optional components not necessarily distributed.
+
+This product uses FreeType. Its applicable FreeType license and copyrights
+are reproduced in license-materials/externals/freetype/.
+This software is based in part on the work of the Independent JPEG Group.
+The libjpeg-turbo licenses are cumulative according to their file/API
+scope; they are not interchangeable alternatives.
+
+Required Redland-family NOTICE, preserved verbatim:
+This product includes Redland software (http://librdf.org/)
+developed at the Institute for Learning and Research Technology,
+University of Bristol, UK (http://www.bristol.ac.uk/).
+
+PDFium: Copyright 2014 PDFium Authors. All rights reserved.
+PDFium's BSD license and nested component notices are retained separately.
+Its Foxit font-data source headers also state:
+Original code copyright 2014 Foxit Software Inc. http://www.foxitsoftware.com
+AGG is version 2.3, with its own permissive copying text, not the license
+of later AGG releases. Do not discard nested copyright/NOTICE files.
+
+3. Fonts ARE distributed
+------------------------
+The inspected local rehearsal binary layout contains two identical copies
+of OpenSymbol 102.12 (opens___.ttf), 207,992 bytes each, SHA256:
+f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140
+Paths: lo/share/fonts/truetype/opens___.ttf and
+lo/program/resource/common/fonts/opens___.ttf.
+The exact embedded copyright strings are retained in
+license-materials/evidence/package-font-metadata.json.
+
+The current source tree's OpenSymbol.sfd is 102.13, not the exact 102.12
+source. OpenSymbol2.sfd is a distinct OpenSymbolMath font with an OFL
+notice; that notice MUST NOT be assigned to this packaged font. Font
+source/license correspondence remains a publication gate.
+PDFium also contains compiled Foxit font-data objects, with actual source
+headers and attribution retained in license-materials/pdfium-fontdata/.
+Host fonts discovered at runtime are separate from these bundled fonts.
+
+4. Source availability is not yet satisfied for public release
+--------------------------------------------------------------
+MPL-2.0 section 3.2 and other applicable source-distribution clauses must
+be fulfilled with the actual corresponding Source Code Form and an
+accurate, accessible means of obtaining it. Public upstream revisions
+alone do not provide unpublished modifications or generated build inputs.
+
+No verified public corresponding-source distribution location has been
+established. source-recovery/ and build-recipe/ remain recovery evidence,
+not a promise that exact sources are publicly obtainable or replayable.
+Before publication, freeze the binary hash, reconcile the complete source
+and license inventory, publish the required source/materials, and state
+its real acquisition location. No guessed repository URL is supplied.
+
+5. Scope of this closeout
+-------------------------
+Full license texts and attribution have been collected without rebuilding
+or repacking. --disable-lpsolve does not establish global compliance,
+and a mutable build tree does not prove the contents of a candidate ELF.
+Remaining exact gates and smallest next actions are documented in
+license-materials/README.md. Final binary distribution remains BLOCKED.

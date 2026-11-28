@@ -1,0 +1,6 @@
+53958dbdc8d01f7551491fcd929253851651f148ecc9c14430772e87434e6925  external/argon2/static-api.patch.0
+c0b8e10de39e0f0c313654bb35e31cea5513afe68e189ef8cc49d4fcea116cdc  external/dsh-static-msvc.props
+2c178f85b9a9ed94c79a70c56a7778db8cef86558101e1809fc68e988650f681  external/icu/icu4c-static-data-export.patch.1
+4da8f84bc9eef9d558d02642353705165263cf9cc48a91eb667c877d2ae947a5  external/lpsolve/cvc6-static.bat
+f97fa8767e706f136aedfcc116acb5a5447b422affdb8a8db1fa824de2a35373  external/openssl/public-buildinfo-paths.patch.0
+eee6d7e23224c0bb226483e72afbc76364ed4a6fad1652f89efd0f50a760eb5a  include/basic/scriptingdllapi.h

@@ -1,0 +1,17 @@
+diff --git a/external/pdfium/Library_pdfium.mk b/external/pdfium/Library_pdfium.mk
+index 3a69170bd..c7a8555d8 100644
+--- a/external/pdfium/Library_pdfium.mk
++++ b/external/pdfium/Library_pdfium.mk
+@@ -41,10 +41,11 @@ $(eval $(call gb_Library_add_defs,pdfium,\
+     -DUSE_SYSTEM_LIBJPEG \
+     -DUSE_SYSTEM_ZLIB \
+     -DUSE_SYSTEM_ICUUC \
++    $(if $(and $(DISABLE_DYNLOADING),$(if $(filter TRUE,$(SYSTEM_OPENJPEG2)),,TRUE)),-DOPJ_STATIC) \
+     -DMEMORY_TOOL_REPLACES_ALLOCATOR \
+     -DUNICODE \
+     -DWIN32_LEAN_AND_MEAN \
+-    -DCOMPONENT_BUILD \
++    $(if $(DISABLE_DYNLOADING),,-DCOMPONENT_BUILD) \
+ ))
+ ifeq ($(SYSTEM_OPENJPEG2),TRUE)
+ $(eval $(call gb_Library_add_defs,pdfium,\

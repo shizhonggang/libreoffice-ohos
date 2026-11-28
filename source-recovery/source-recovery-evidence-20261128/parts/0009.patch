@@ -1,0 +1,50 @@
+diff --git a/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx b/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
+index dcd27e95a..78451baf4 100644
+--- a/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
++++ b/bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx
+@@ -43,6 +43,16 @@
+ #include <osl/mutex.hxx>
+ #include <unordered_map>
+ 
++#if defined DISABLE_DYNLOADING
++// LO-OHOS 0049: For builds without dynamic loading there is no dynamic symbol table,
++// so the dlsym() lookup in Rtti::getRtti below always fails. Look up the build-time
++// generated table of real std::type_info objects for the UNO exception types instead
++// (defined in the generated CustomTarget/bridges/rtti-table/rtti-table.cxx):
++namespace bridges::cpp_uno::shared::rtti_table {
++std::type_info const * lookup(char const * unoMangledName);
++}
++#endif
++
+ namespace {
+ 
+ OUString toUnoName(char const * name) {
+@@ -107,6 +117,20 @@ std::type_info * Rtti::getRtti(typelib_TypeDescription const & type) {
+         std::type_info * rtti = static_cast<std::type_info *>(
+             dlsym(app_, sym.getStr()));
+         if (rtti == nullptr) {
++#if defined DISABLE_DYNLOADING
++            // LO-OHOS 0049: Static builds have no dynamic symbol table, so the dlsym()
++            // lookup above always fails; look up the real, build-time generated
++            // std::type_info for this exception type before the synthetic fallback below
++            // (the lookup must happen before the fallback's assert, so that non-exception
++            // types still hit it exactly as before):
++            if (std::type_info const * real
++                = bridges::cpp_uno::shared::rtti_table::lookup(
++                    sym.getStr() + std::strlen("_ZTI")))
++            {
++                rtti = const_cast<std::type_info *>(real);
++            } else
++#endif
++            {
+             char const * rttiName = strdup(sym.getStr() + std::strlen("_ZTI"));
+             if (rttiName == nullptr) {
+                 throw std::bad_alloc();
+@@ -131,6 +155,7 @@ std::type_info * Rtti::getRtti(typelib_TypeDescription const & type) {
+                     rttiName,
+                     static_cast<__cxxabiv1::__class_type_info *>(base));
+             }
++            }
+         }
+         i = map_.insert(Map::value_type(unoName, rtti)).first;
+     }

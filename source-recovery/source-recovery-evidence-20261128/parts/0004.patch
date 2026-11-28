@@ -1,0 +1,12 @@
+diff --git a/bridges/CustomTarget_gcc3_wasm.mk b/bridges/CustomTarget_gcc3_wasm.mk
+index 15506e0d1..0fbba24d0 100644
+--- a/bridges/CustomTarget_gcc3_wasm.mk
++++ b/bridges/CustomTarget_gcc3_wasm.mk
+@@ -25,6 +25,7 @@ $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports: \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/generated-cxx.cxx \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/generated-asm.s \
+         $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports \
++        $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/rtti-table.cxx \
+         +$(call gb_UnoApi_get_target,udkapi) +$(call gb_UnoApi_get_target,offapi)
+ 
+ # vim: set noet sw=4 ts=4:

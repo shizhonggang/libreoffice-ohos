@@ -1,0 +1,31 @@
+diff --git a/include/basic/sbmod.hxx b/include/basic/sbmod.hxx
+index e9f7a1fc1..b7df688a2 100644
+--- a/include/basic/sbmod.hxx
++++ b/include/basic/sbmod.hxx
+@@ -27,7 +27,7 @@
+ #include <rtl/ustring.hxx>
+ #include <vector>
+ #include <deque>
+-#include <basic/basicdllapi.h>
++#include <basic/scriptingdllapi.h>
+ #include <com/sun/star/uno/Reference.hxx>
+ 
+ #include <com/sun/star/script/ModuleType.hpp>
+@@ -46,7 +46,7 @@ class ModuleInitDependencyMap;
+ struct ClassModuleRunInitItem;
+ struct SbClassData;
+ 
+-class BASIC_DLLPUBLIC SbModule : public SbxObject
++class BASIC_SCRIPTING_DLLPUBLIC SbModule : public SbxObject
+ {
+     friend class    SbiCodeGen;
+     friend class    SbMethod;
+@@ -142,7 +142,7 @@ typedef tools::SvRef<SbModule> SbModuleRef;
+ typedef std::vector<SbModuleRef> SbModules;
+ 
+ // Object class for instances of class modules
+-class UNLESS_MERGELIBS(BASIC_DLLPUBLIC) SbClassModuleObject final : public SbModule
++class UNLESS_MERGELIBS(BASIC_SCRIPTING_DLLPUBLIC) SbClassModuleObject final : public SbModule
+ {
+     SbModule&   mrClassModule;
+     bool        mbInitializeEventDone;

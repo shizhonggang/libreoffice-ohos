@@ -1,0 +1,14 @@
+diff --git a/RepositoryFixes.mk b/RepositoryFixes.mk
+index 4cacbbce3..3338e7873 100644
+--- a/RepositoryFixes.mk
++++ b/RepositoryFixes.mk
+@@ -105,4 +105,9 @@ endif # ifeq ($(OS),WNT)
+ gb_Executable_FILENAMES_FOR_BUILD := $(subst $(gb_Executable_EXT),$(gb_Executable_EXT_for_build),$(gb_Executable_FILENAMES))
+ gb_Library_FILENAMES_FOR_BUILD := $(subst $(gb_Library_PLAINEXT),$(gb_Library_PLAINEXT_FOR_BUILD),$(gb_Library_FILENAMES))
+ 
++# Host tools retain DLL names; only the target Core libraries become archives.
++ifeq ($(OS)-$(COM)-$(DISABLE_DYNLOADING),WNT-MSC-TRUE)
++gb_Library_FILENAMES := $(gb_Library_ILIBFILENAMES)
++endif
++
+ # vim: set noet sw=4 ts=4:

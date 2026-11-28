@@ -1,0 +1,13 @@
+diff --git a/external/redland/ExternalProject_redland.mk b/external/redland/ExternalProject_redland.mk
+index fe6306a7f..a39075cb6 100644
+--- a/external/redland/ExternalProject_redland.mk
++++ b/external/redland/ExternalProject_redland.mk
+@@ -49,7 +49,7 @@ $(call gb_ExternalProject_get_state_target,redland,build):
+ 				--enable-shared --disable-static \
+ 			) \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),&& $(PERL) \
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),&& $(PERL) \
+ 			$(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 			$(EXTERNAL_WORKDIR)/src/.libs/librdf-lo.$(REDLAND_MAJOR).dylib) \
+ 	)

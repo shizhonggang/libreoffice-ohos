@@ -1,0 +1,14 @@
+diff --git a/svx/Library_svx.mk b/svx/Library_svx.mk
+index 592488a1f..96d453a86 100644
+--- a/svx/Library_svx.mk
++++ b/svx/Library_svx.mk
+@@ -53,8 +53,7 @@ $(eval $(call gb_Library_use_libraries,svx,\
+     cppu \
+     $(call gb_Helper_optional,BREAKPAD, \
+ 		crashreport) \
+-    $(call gb_Helper_optional,DBCONNECTIVITY, \
+-        dbtools) \
++    dbtools \
+     docmodel \
+     drawinglayercore \
+     drawinglayer \

@@ -1,0 +1,16 @@
+diff --git a/external/libstaroffice/ExternalPackage_libstaroffice.mk b/external/libstaroffice/ExternalPackage_libstaroffice.mk
+index 939fbbc2c..48afefcab 100644
+--- a/external/libstaroffice/ExternalPackage_libstaroffice.mk
++++ b/external/libstaroffice/ExternalPackage_libstaroffice.mk
+@@ -11,9 +11,9 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,libstaroffice,libstaroffice))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,libstaroffice,libstaroffice))
+ 
+-ifeq ($(OS),MACOSX)
++ifeq ($(OS)-$(DISABLE_DYNLOADING),MACOSX-)
+ $(eval $(call gb_ExternalPackage_add_file,libstaroffice,$(LIBO_LIB_FOLDER)/libstaroffice-0.0.0.dylib,src/lib/.libs/libstaroffice-0.0.0.dylib))
+-else ifeq ($(OS),WNT)
++else ifeq ($(OS)-$(DISABLE_DYNLOADING),WNT-)
+ $(eval $(call gb_ExternalPackage_add_file,libstaroffice,$(LIBO_LIB_FOLDER)/libstaroffice-0.0.dll,src/lib/.libs/libstaroffice-0.0.dll))
+ else ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_ExternalPackage_add_file,libstaroffice,$(LIBO_LIB_FOLDER)/libstaroffice-0.0-lo.so.0,src/lib/.libs/libstaroffice-0.0-lo.so.0.0.$(STAROFFICE_VERSION_MICRO)))

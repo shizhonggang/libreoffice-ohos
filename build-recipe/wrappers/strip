@@ -1,0 +1,5 @@
+#!/bin/bash
+# stage-time strip shim: host binutils strip cannot parse aarch64 ELF -> use NDK llvm-strip
+set -eu
+: "${LIBREOFFICE_OHOS_ROOT:?set LIBREOFFICE_OHOS_ROOT to the ~/libreoffice-ohos path}"
+exec "$LIBREOFFICE_OHOS_ROOT/toolchain/ndk/native/llvm/bin/llvm-strip" "$@"

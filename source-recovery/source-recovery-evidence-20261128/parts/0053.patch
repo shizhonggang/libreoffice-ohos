@@ -1,0 +1,13 @@
+diff --git a/external/librevenge/Library_revenge.mk b/external/librevenge/Library_revenge.mk
+index 480fff04c..ffb4336d5 100644
+--- a/external/librevenge/Library_revenge.mk
++++ b/external/librevenge/Library_revenge.mk
+@@ -26,7 +26,7 @@ $(eval $(call gb_Library_set_include,revenge,\
+ #  about unresolved external symbol RVNGStream::~RVNGStream
+ $(eval $(call gb_Library_add_defs,revenge,\
+ 	-DBOOST_ALL_NO_LIB \
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DLIBREVENGE_BUILD \
+ 	-DLIBREVENGE_STREAM_BUILD \
+ 	-DNDEBUG \

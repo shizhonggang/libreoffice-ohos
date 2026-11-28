@@ -1,0 +1,13 @@
+diff --git a/solenv/gbuild/platform/com_GCC_defs.mk b/solenv/gbuild/platform/com_GCC_defs.mk
+index 31900e8b9..afcc0f1cf 100644
+--- a/solenv/gbuild/platform/com_GCC_defs.mk
++++ b/solenv/gbuild/platform/com_GCC_defs.mk
+@@ -128,7 +128,7 @@ endif
+ ifeq ($(DISABLE_DYNLOADING),TRUE)
+ gb_CFLAGS_COMMON += -ffunction-sections -fdata-sections
+ gb_CXXFLAGS_COMMON += -ffunction-sections -fdata-sections
+-ifneq ($(OS),EMSCRIPTEN)
++ifeq (,$(filter EMSCRIPTEN MACOSX iOS,$(OS)))
+ gb_LinkTarget_LDFLAGS += -Wl,--gc-sections
+ endif
+ endif

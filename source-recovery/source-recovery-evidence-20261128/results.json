@@ -1,0 +1,1137 @@
+{
+  "core_head": "bce0998afefdbc355585ca324285661a2170ba77",
+  "head_rc": 0,
+  "list_rc": 0,
+  "untracked_rc": 0,
+  "expected_paths": 141,
+  "records": [
+    {
+      "path": "Repository.mk",
+      "file": "parts/0000.patch",
+      "exit": 0,
+      "bytes": 525,
+      "sha256": "d50317fdc10b70c6e354ab805d2941bd290382dced548146385c0f34f96010c1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "RepositoryExternal.mk",
+      "file": "parts/0001.patch",
+      "exit": 0,
+      "bytes": 7814,
+      "sha256": "816f9239d82d6bb76666dab326c40025104d5dc72707136fb77ca283dc52b1ea",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "RepositoryFixes.mk",
+      "file": "parts/0002.patch",
+      "exit": 0,
+      "bytes": 660,
+      "sha256": "ea70f0aba0b76ad223ae86f75048eb0dce6c747ca841ebaedca8a6890e45519a",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "RepositoryModule_build.mk",
+      "file": "parts/0003.patch",
+      "exit": 0,
+      "bytes": 373,
+      "sha256": "a96c56594b30242f74116295653b4da79487d5da57e625aa4686740ecfc24934",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/CustomTarget_gcc3_wasm.mk",
+      "file": "parts/0004.patch",
+      "exit": 0,
+      "bytes": 665,
+      "sha256": "1db3eebb2227d2bc4cd24eadc259758937c1abd6a77b07f7439769befbd5e639",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/CustomTarget_rtti_table.mk",
+      "file": "parts/0005.patch",
+      "exit": 0,
+      "bytes": 2064,
+      "sha256": "8108eb48335c1da3db2c3a761e040fbae39f9d570bf10d667247d1639dd1fbcf",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/Library_cpp_uno.mk",
+      "file": "parts/0006.patch",
+      "exit": 0,
+      "bytes": 1265,
+      "sha256": "2bee9210e53a6cf0eb6e7b2685595f1558c1ff6068238afbc7d16f59cc48cae0",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/Module_bridges.mk",
+      "file": "parts/0007.patch",
+      "exit": 0,
+      "bytes": 468,
+      "sha256": "42346e6e1b4c59fc17aaba3cdbe5fc84eda77e064c16f363cb74713514df7c95",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/inc/vtablefactory.hxx",
+      "file": "parts/0008.patch",
+      "exit": 0,
+      "bytes": 1800,
+      "sha256": "8c1417141adefeb9fb4cc64c0185bbe636360913dc486f3254b2f5bd21417eb0",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx",
+      "file": "parts/0009.patch",
+      "exit": 0,
+      "bytes": 2311,
+      "sha256": "3de621707c96859a45e6ed03dda52a3a3499c40ea767b165f0ceadcc35d33951",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx",
+      "file": "parts/0010.patch",
+      "exit": 0,
+      "bytes": 2614,
+      "sha256": "df145c7332bfacf8824828bc349996fd4e73187ce5d0e0a27324b8c59692181f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "bridges/source/cpp_uno/gcc3_linux_x86-64/cpp2uno.cxx",
+      "file": "parts/0011.patch",
+      "exit": 0,
+      "bytes": 951,
+      "sha256": "5194f5b9725442a7474f79985b4acfb1b563903577a74555a4110082b210e245",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "comphelper/source/misc/asyncnotification.cxx",
+      "file": "parts/0012.patch",
+      "exit": 0,
+      "bytes": 597,
+      "sha256": "e07f6861a9764d96ca5e7cbf74f9f4b23a473da81f2a22fe7dfc0dab0ab36e16",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "config_host/config_oauth2.h.in",
+      "file": "parts/0013.patch",
+      "exit": 0,
+      "bytes": 684,
+      "sha256": "b881330ab2b1610ed65c8f90f71c28a3f8d388062b08e5c4e50c831d9eedba4c",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "configure.ac",
+      "file": "parts/0014.patch",
+      "exit": 0,
+      "bytes": 6983,
+      "sha256": "59b2ca1df47c2aea4a536c129857a9956f09f9956dfa56330f69d0374a8c527a",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "cppuhelper/source/paths.cxx",
+      "file": "parts/0015.patch",
+      "exit": 0,
+      "bytes": 951,
+      "sha256": "091f6e3ddadcc34153177e874347b9c903272fb99aed997e3e19885ad359e312",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "cui/source/dialogs/passwdomdlg.cxx",
+      "file": "parts/0016.patch",
+      "exit": 0,
+      "bytes": 750,
+      "sha256": "c4327406942e66b3e3e72304f1825a5e8df2e35c114233a89dc7b6a785409c7f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "dbaccess/source/core/dataaccess/databasecontext.cxx",
+      "file": "parts/0017.patch",
+      "exit": 0,
+      "bytes": 1252,
+      "sha256": "45b27dcb8804a723ae1691c58f08fc1a2db1a28584e2a840cce36163dde15853",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "dbaccess/source/core/inc/databasecontext.hxx",
+      "file": "parts/0018.patch",
+      "exit": 0,
+      "bytes": 1033,
+      "sha256": "5eaafadf26c93fbc0ecddf6689522eb3a772e0ce3e09a1223c8de9d01cb5e9a9",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "desktop/Executable_soffice_bin.mk",
+      "file": "parts/0019.patch",
+      "exit": 0,
+      "bytes": 2419,
+      "sha256": "e9e62b7739a0c3c7c33a1ddbae90f72892a47fe91daea68dd6df169194d9cb5d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "desktop/source/app/dsh-document-operations.hxx",
+      "file": "parts/0020.patch",
+      "exit": 0,
+      "bytes": 2542,
+      "sha256": "ea85667f3e429b2a4a1e1aaadd3efce0bd9ee05a35373d0f7b9bfb3454e25549",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "desktop/source/app/dsh_native_worker.cxx",
+      "file": "parts/0021.patch",
+      "exit": 0,
+      "bytes": 23907,
+      "sha256": "fa2788f2e928f0d5b8491ebf4af4ff4cceeebc5f10509ddaa864d3a07ef948d5",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "desktop/source/lib/init.cxx",
+      "file": "parts/0022.patch",
+      "exit": 0,
+      "bytes": 13911,
+      "sha256": "56d7f57b2f8d5ab5997a27d8bf8720349bd90a46a56ed95bdf248f60dcc40a1f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "embedserv/Library_emser.mk",
+      "file": "parts/0023.patch",
+      "exit": 0,
+      "bytes": 505,
+      "sha256": "c81fb63119844a3a4753207cf3eef940231f9c74d5b4e92e393552f19da3af23",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/argon2/ExternalPackage_argon2.mk",
+      "file": "parts/0024.patch",
+      "exit": 0,
+      "bytes": 584,
+      "sha256": "46d796983d01be753a51911dc6a7258f82a1d905f6599cda466b3c0e373d7a24",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/argon2/ExternalProject_argon2.mk",
+      "file": "parts/0025.patch",
+      "exit": 0,
+      "bytes": 1554,
+      "sha256": "beb11983f7d8b63c836ce03838df931f870f911fcdda14c54b02dbd0cc5bb4bb",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/argon2/UnpackedTarball_argon2.mk",
+      "file": "parts/0026.patch",
+      "exit": 0,
+      "bytes": 606,
+      "sha256": "d45647eac744b9de02942e6c7ef1398c1928b788353bb8d5e37b966c295a29ae",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/fontconfig/ExternalProject_fontconfig.mk",
+      "file": "parts/0027.patch",
+      "exit": 0,
+      "bytes": 657,
+      "sha256": "99c2293d47746f3b15bd187044d01ae8c04992c68bfb041d3de9afecf5ef6c08",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/gpgmepp/Wincompatible-function-pointer-types.patch",
+      "file": "parts/0028.patch",
+      "exit": 0,
+      "bytes": 2458,
+      "sha256": "3db2fd10ee5b4d8f0a730e82794b8212ec3128010bab6ee5e5c07370702d8811",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/harfbuzz/ExternalProject_harfbuzz.mk",
+      "file": "parts/0029.patch",
+      "exit": 0,
+      "bytes": 878,
+      "sha256": "b221053b14289d78d84c10a81252c041c9f46b3ffd9d6d1b0cabe73a335795c3",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/icu/ExternalProject_icu.mk",
+      "file": "parts/0030.patch",
+      "exit": 0,
+      "bytes": 1701,
+      "sha256": "50d112ac4cf279097d9414253f1be3a499c510ed4422b18c6f8dbc9e3e28e2db",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/icu/UnpackedTarball_icu.mk",
+      "file": "parts/0031.patch",
+      "exit": 0,
+      "bytes": 630,
+      "sha256": "e745779351a8457dd7506c12a8f9da5ad3d5f270be9f3639d45dad9a1ac539ce",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/lcms2/ExternalProject_lcms2.mk",
+      "file": "parts/0032.patch",
+      "exit": 0,
+      "bytes": 1325,
+      "sha256": "668b3afa34603660658139a684816ed93f7c35a85cd5d9e2224daf02e62b043c",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libassuan/w32-stdc.patch",
+      "file": "parts/0033.patch",
+      "exit": 0,
+      "bytes": 536,
+      "sha256": "ad8f27e1f2e34126e684844e281af8dce615aae20ba821784a2808228e85d71f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libcdr/ExternalProject_libcdr.mk",
+      "file": "parts/0034.patch",
+      "exit": 0,
+      "bytes": 774,
+      "sha256": "9fca6700e0cec24880defff58c5b1370c0b58605bdf00c9cbc2114b51453723f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libetonyek/ExternalPackage_libetonyek.mk",
+      "file": "parts/0035.patch",
+      "exit": 0,
+      "bytes": 1029,
+      "sha256": "d9200030c228804abfb4b7d61f362fd9066b5d33353cee10e53ddab9bbf5ca7f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libetonyek/ExternalProject_libetonyek.mk",
+      "file": "parts/0036.patch",
+      "exit": 0,
+      "bytes": 746,
+      "sha256": "c6509d40a37db8f957d5e6ce468c42943400ed1e4df480172214427ebdbe8591",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libetonyek/Library_etonyek.mk",
+      "file": "parts/0037.patch",
+      "exit": 0,
+      "bytes": 455,
+      "sha256": "54187010d0e3cb5d71c51862e2cc6d447b86033e457a6b593556840ce17df49b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libgpg-error/ExternalProject_libgpg-error.mk",
+      "file": "parts/0038.patch",
+      "exit": 0,
+      "bytes": 537,
+      "sha256": "3ae6c9431fa5fad1420f7c3d9e10422432542ef1d11f0a2be9ca677c7d8d8ab2",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liblangtag/ExternalPackage_liblangtag.mk",
+      "file": "parts/0039.patch",
+      "exit": 0,
+      "bytes": 800,
+      "sha256": "cc891beba390029fdf2191044f519395ae5865ba5d2ea3ce09d9bfba7829be3a",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liblangtag/ExternalProject_liblangtag.mk",
+      "file": "parts/0040.patch",
+      "exit": 0,
+      "bytes": 1417,
+      "sha256": "08383c052c5d23fe5c2ee74582d74b54ba14ede58ecfb2684f013569c21e30c5",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libmwaw/ExternalPackage_libmwaw.mk",
+      "file": "parts/0041.patch",
+      "exit": 0,
+      "bytes": 963,
+      "sha256": "7c2d2e5a86fcad6c2fd1a37a2696b685697987ecc5f0e8bb12b8b9d4a572c598",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libmwaw/ExternalProject_libmwaw.mk",
+      "file": "parts/0042.patch",
+      "exit": 0,
+      "bytes": 726,
+      "sha256": "d57db2865c65554331c32ee176303734e3e79a216549a5f99b1888681b87cf70",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libmwaw/Library_mwaw.mk",
+      "file": "parts/0043.patch",
+      "exit": 0,
+      "bytes": 455,
+      "sha256": "93d81489a1ba6dda5312662adae80a473678c6bf7f23eefba744d4095a3bfaef",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libodfgen/ExternalPackage_libodfgen.mk",
+      "file": "parts/0044.patch",
+      "exit": 0,
+      "bytes": 995,
+      "sha256": "37aa602ed549dc31ba1f16e4c5cf3889d09c34d347b6b9f3c72cbb2161921be1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libodfgen/ExternalProject_libodfgen.mk",
+      "file": "parts/0045.patch",
+      "exit": 0,
+      "bytes": 732,
+      "sha256": "9c0a9225a5c90ecf74b43753d4cce48268beb9cbd19c9a0bd257691d0a38d167",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libodfgen/Library_odfgen.mk",
+      "file": "parts/0046.patch",
+      "exit": 0,
+      "bytes": 449,
+      "sha256": "6f7733d862a83c004eda8eedbe4f24b2f18eebd1a8234f2d93aefacf4234fd53",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liborcus/ExternalPackage_liborcus.mk",
+      "file": "parts/0047.patch",
+      "exit": 0,
+      "bytes": 796,
+      "sha256": "bb3abee6b9bb78930f2e0820cae7917899d7cdd8ea2cdf0cfae48d632fb81b4f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liborcus/ExternalProject_liborcus.mk",
+      "file": "parts/0048.patch",
+      "exit": 0,
+      "bytes": 728,
+      "sha256": "37608dd9319c5f719281f4c95136ef2e3d87a1c17ae46432e67c321f900ea689",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liborcus/Library_orcus-parser.mk",
+      "file": "parts/0049.patch",
+      "exit": 0,
+      "bytes": 570,
+      "sha256": "d8bc3f1493037c852451739ec1db02ca535dfa7cbcab8ea30270836fa56ddee6",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/liborcus/Library_orcus.mk",
+      "file": "parts/0050.patch",
+      "exit": 0,
+      "bytes": 540,
+      "sha256": "a87dec02dfd1d060968abfc982fb0aa0b2b6d71a4bba88f0f14f02ae94eca7cd",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/librevenge/ExternalPackage_librevenge.mk",
+      "file": "parts/0051.patch",
+      "exit": 0,
+      "bytes": 1029,
+      "sha256": "87c52573fddd02a13d75c0561f06fddb8162bbf90e5ce18580f44395659a60e3",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/librevenge/ExternalProject_librevenge.mk",
+      "file": "parts/0052.patch",
+      "exit": 0,
+      "bytes": 746,
+      "sha256": "646b3f64deff000324df4ad933deb7bd46f3763338da21bb3dd0e9dfcb03e4dc",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/librevenge/Library_revenge.mk",
+      "file": "parts/0053.patch",
+      "exit": 0,
+      "bytes": 540,
+      "sha256": "2e10e43beef1364373bdfc21ad8d532da97bac901790db5f6d3c5a474fd10fdf",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libstaroffice/ExternalPackage_libstaroffice.mk",
+      "file": "parts/0054.patch",
+      "exit": 0,
+      "bytes": 1095,
+      "sha256": "59393d377c146b538b88674749409ca18e2b634aec4e9f9e1433bbbcbdf50fdb",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libstaroffice/ExternalProject_libstaroffice.mk",
+      "file": "parts/0055.patch",
+      "exit": 0,
+      "bytes": 776,
+      "sha256": "96bfa21f0a2e4ad52ca79d7724011cc5ec7f4bc32010787315a66ac3a88af760",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libstaroffice/Library_staroffice.mk",
+      "file": "parts/0056.patch",
+      "exit": 0,
+      "bytes": 453,
+      "sha256": "94f4902889b229d6855f651812dedba2e9f93d1eb2c95f5f166c411a1acbbbbf",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwebp/ExternalProject_libwebp.mk",
+      "file": "parts/0057.patch",
+      "exit": 0,
+      "bytes": 1190,
+      "sha256": "8f2eb857ca2f123bb547948471f60622449c1ded824ddac21b4ff8e5062e97f8",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpd/ExternalPackage_libwpd.mk",
+      "file": "parts/0058.patch",
+      "exit": 0,
+      "bytes": 951,
+      "sha256": "9aea8e80e3021f2e1229ca897081b2cfff2055e7d201b615ff1ebeff0717e7c9",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpd/ExternalProject_libwpd.mk",
+      "file": "parts/0059.patch",
+      "exit": 0,
+      "bytes": 655,
+      "sha256": "f4f73f7c0fe8a298fdd078138e6777cc2a1b76f00332cb52a3bf768db8bc1546",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpd/Library_wpd.mk",
+      "file": "parts/0060.patch",
+      "exit": 0,
+      "bytes": 449,
+      "sha256": "a88c45213c2d183a544de1f5f2f05c26e8e0ec8ac62760ab5ae02a64425a6056",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpg/ExternalPackage_libwpg.mk",
+      "file": "parts/0061.patch",
+      "exit": 0,
+      "bytes": 941,
+      "sha256": "fae4c9b96d5b897adc3a685dadb356807eacba9d61b946174b8df9df97edd959",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpg/ExternalProject_libwpg.mk",
+      "file": "parts/0062.patch",
+      "exit": 0,
+      "bytes": 664,
+      "sha256": "182516cbfb5d8706ff3e67f54d9e25c07665db70facf3f468127e8b84f91f58d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwpg/Library_wpg.mk",
+      "file": "parts/0063.patch",
+      "exit": 0,
+      "bytes": 411,
+      "sha256": "fde0a2bfec438c99b853889109ed0e75d3976b8805391d072114fff55de27ef2",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwps/ExternalPackage_libwps.mk",
+      "file": "parts/0064.patch",
+      "exit": 0,
+      "bytes": 941,
+      "sha256": "696112ff9ea7741612957fbbd92cb1ab075de92de953a980ee2b53e7a0ec2e68",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwps/ExternalProject_libwps.mk",
+      "file": "parts/0065.patch",
+      "exit": 0,
+      "bytes": 706,
+      "sha256": "4b3b9226f87fc09f394643926bdad7b3e9a977067727e518482eaa2576f8c116",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libwps/Library_wps.mk",
+      "file": "parts/0066.patch",
+      "exit": 0,
+      "bytes": 424,
+      "sha256": "11f2e92dcedae8bb9769e426957d85bf55b09f7a50dc32810ff66cb216262be6",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libxml2/ExternalProject_libxml2.mk",
+      "file": "parts/0067.patch",
+      "exit": 0,
+      "bytes": 1539,
+      "sha256": "031bb70329d1c7203a84febe0135e96c5b93eb154de6b672328044b362f99f75",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/libxslt/ExternalProject_libxslt.mk",
+      "file": "parts/0068.patch",
+      "exit": 0,
+      "bytes": 1119,
+      "sha256": "9fd1659f35cd8b80368d7035d46ca51614e6c775235466c26fec352ecc7eb5a1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/lpsolve/ExternalProject_lpsolve.mk",
+      "file": "parts/0069.patch",
+      "exit": 0,
+      "bytes": 750,
+      "sha256": "d436c3ff2ff2b20b2bef6c9cbc43604d91070071b859d9b2f805ec733cc22423",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/lpsolve/UnpackedTarball_lpsolve.mk",
+      "file": "parts/0070.patch",
+      "exit": 0,
+      "bytes": 628,
+      "sha256": "92d036ca962413c311ca3bc8696bb7830b7c818f77b057f34e2d6119afe2e4c3",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/lpsolve/ccc.static",
+      "file": "parts/0071.patch",
+      "exit": 0,
+      "bytes": 1740,
+      "sha256": "b85e0d951762dd3bba3e0dcb365437cde303efc04e775274ad9287f45f9f5640",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/nss/ExternalProject_nss.mk",
+      "file": "parts/0072.patch",
+      "exit": 0,
+      "bytes": 1191,
+      "sha256": "477584067fd1bd722703cdbc6edc49ebc35764a60e6da24f16e63ea5c86c87b6",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/openssl/ExternalProject_openssl.mk",
+      "file": "parts/0073.patch",
+      "exit": 0,
+      "bytes": 824,
+      "sha256": "e6c3c5ece6238f4ea4018796d7e1209765dc63ee22694c47d6175338fabae19a",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/openssl/UnpackedTarball_openssl.mk",
+      "file": "parts/0074.patch",
+      "exit": 0,
+      "bytes": 656,
+      "sha256": "5b6de0c1d53f2dcd0cc66e710fcc814b735764b9716db3fd1b5086065fa40a1d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/pdfium/Library_pdfium.mk",
+      "file": "parts/0075.patch",
+      "exit": 0,
+      "bytes": 687,
+      "sha256": "9fc2115e7fdc21bf4b75d08a655e560bb4c90e2d6ed9e197df38978534485f1e",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/ExternalPackage_raptor.mk",
+      "file": "parts/0076.patch",
+      "exit": 0,
+      "bytes": 744,
+      "sha256": "ce3b5de9d17bf829d61ca627c1a62bf870b7c3a09c3e57a4a71cf2aba88b3030",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/ExternalPackage_rasqal.mk",
+      "file": "parts/0077.patch",
+      "exit": 0,
+      "bytes": 740,
+      "sha256": "c00566388d91a05a3a64b95d0881f5b547df6de7ce26147fff7bc1ffaf6f1b38",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/ExternalPackage_redland.mk",
+      "file": "parts/0078.patch",
+      "exit": 0,
+      "bytes": 740,
+      "sha256": "da18e932611a527b5902eb89b23ab0fee7057142230de5d80d5057732f316efb",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/ExternalProject_rasqal.mk",
+      "file": "parts/0079.patch",
+      "exit": 0,
+      "bytes": 703,
+      "sha256": "4bfd09a81bad0fd46e50cfd33e6cf296de7870ac8435981b1a2110e1615eb7d3",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/ExternalProject_redland.mk",
+      "file": "parts/0080.patch",
+      "exit": 0,
+      "bytes": 647,
+      "sha256": "881eee0a19108c36e5a67315b2fc9e02433aa43591f292df915db49632dad710",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/Library_raptor.mk",
+      "file": "parts/0081.patch",
+      "exit": 0,
+      "bytes": 475,
+      "sha256": "8b12af420cb9dd5a025af36948c40531394d7b1ab7ef6ab5222baa39e721dc82",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/Library_rasqal.mk",
+      "file": "parts/0082.patch",
+      "exit": 0,
+      "bytes": 482,
+      "sha256": "11ffa1b0659b5e98db4045ebabe5923f870707208e6933e7bd7cf07d36a0e487",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/redland/Library_rdf.mk",
+      "file": "parts/0083.patch",
+      "exit": 0,
+      "bytes": 395,
+      "sha256": "3b2845833975f45a2722650ab5c59a160de9975b2069696a8a4d1f266434afc9",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/skia/Library_skia.mk",
+      "file": "parts/0084.patch",
+      "exit": 0,
+      "bytes": 640,
+      "sha256": "e28e124b939c92b70a43e950a1adeb01c3e7692e4734981474295d3977ba3ede",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/xmlsec/ExternalPackage_xmlsec.mk",
+      "file": "parts/0085.patch",
+      "exit": 0,
+      "bytes": 693,
+      "sha256": "a0af69d131602243667cda0dec9b738115cfa057e1b1103df69d920c8fbf7270",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/xmlsec/ExternalProject_xmlsec.mk",
+      "file": "parts/0086.patch",
+      "exit": 0,
+      "bytes": 1101,
+      "sha256": "4acea57641f410ccb51dd1d08daaa521333b5432cda9113301428db35d9963c3",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "external/zlib/StaticLibrary_zlib.mk",
+      "file": "parts/0087.patch",
+      "exit": 0,
+      "bytes": 751,
+      "sha256": "659c44b72b4b467a0d34fa327da38c4411226af53d3e6b878b60ce1238b8de07",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "forms/Library_frm.mk",
+      "file": "parts/0088.patch",
+      "exit": 0,
+      "bytes": 373,
+      "sha256": "96f1ab8e0114ddf8a0f7648bd6fb7368a074ef38effe355609142a810c072488",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "i18nutil/source/utility/paper.cxx",
+      "file": "parts/0089.patch",
+      "exit": 0,
+      "bytes": 683,
+      "sha256": "bc48790d27f43bbddf3d9be882fdc9d4b40b533268a2eaa4382c0793cab19c8f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "idl/source/objects/types.cxx",
+      "file": "parts/0090.patch",
+      "exit": 0,
+      "bytes": 1112,
+      "sha256": "495559fce8edf13103ca28952586408c5365f0c671ad016e32bdd50010818429",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/LibreOfficeKit/LibreOfficeKit.h",
+      "file": "parts/0091.patch",
+      "exit": 0,
+      "bytes": 648,
+      "sha256": "5d310a4c6e1af3180b24b7b2c0625e1e2245e7d0201ac7f21102eeae8c29d974",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/basic/modsizeexceeded.hxx",
+      "file": "parts/0092.patch",
+      "exit": 0,
+      "bytes": 678,
+      "sha256": "45e75b2d7d9a35d9a25504bf028cd1852de4b5e4ada7665b3c8846d90dc8ae00",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/basic/sbmeth.hxx",
+      "file": "parts/0093.patch",
+      "exit": 0,
+      "bytes": 521,
+      "sha256": "b81e8982f8b7da5773ce581ee35e103ced79a989673f8096e7b1aa30cdbf55ca",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/basic/sbmod.hxx",
+      "file": "parts/0094.patch",
+      "exit": 0,
+      "bytes": 1097,
+      "sha256": "c05b315caec3fb8581a29e551664beb4194d75b79cba06c4f52cacf0a6d5df48",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/basic/sbstar.hxx",
+      "file": "parts/0095.patch",
+      "exit": 0,
+      "bytes": 694,
+      "sha256": "ed6cb34a9ca1fc83f05f82f083a90e6a206b0ba84dc0c54b36d597cc84aa306d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/comphelper/asyncnotification.hxx",
+      "file": "parts/0096.patch",
+      "exit": 0,
+      "bytes": 688,
+      "sha256": "5a54be7957c34268cccb6b075de070bce719ff99040f1f6bb54d98b0588edbe1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/sal/types.h",
+      "file": "parts/0097.patch",
+      "exit": 0,
+      "bytes": 880,
+      "sha256": "f9d7c97ea5cb89860cd096d193f3cfd301cef57f5dc1fecc56de175c669dc858",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/svx/fillbitmaplink.hxx",
+      "file": "parts/0098.patch",
+      "exit": 0,
+      "bytes": 568,
+      "sha256": "9d74e1c0a938fc035fa8481013f612d4c5ad143967037d84495ac9acdc81398b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "include/systools/win32/wait_for_multiple_objects.hxx",
+      "file": "parts/0099.patch",
+      "exit": 0,
+      "bytes": 795,
+      "sha256": "c5108f84434ec01fffd8e27d19bcead1e2f4e29792fea73e75e332428c302558",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "oox/source/drawingml/misccontexts.cxx",
+      "file": "parts/0100.patch",
+      "exit": 0,
+      "bytes": 872,
+      "sha256": "4aa40a78ff47ba3418f326126770965e24f3d9d7e016edfe741c10c4531da44f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sal/Library_sal.mk",
+      "file": "parts/0101.patch",
+      "exit": 0,
+      "bytes": 428,
+      "sha256": "935af4343ec480216400f90c53bf9764f615fc243a94f1fa997ddaed10174a21",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sal/osl/w32/file_url.cxx",
+      "file": "parts/0102.patch",
+      "exit": 0,
+      "bytes": 1045,
+      "sha256": "2912752e65127829dde6ba41b266b8a4129dacce5b8ad97638cc02c5e10c2cf1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sal/osl/w32/thread.cxx",
+      "file": "parts/0103.patch",
+      "exit": 0,
+      "bytes": 1034,
+      "sha256": "2aa09f7ece403bf99208c75415d9eef77edf50e31ddb5a99fb052cf1af98a58f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sal/qa/osl/file/osl_File.cxx",
+      "file": "parts/0104.patch",
+      "exit": 0,
+      "bytes": 2708,
+      "sha256": "c8e9fa8f442df318ef93bed4686e10cc16006000405f3681f2b8f318da5d9c0b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sal/rtl/strimp.cxx",
+      "file": "parts/0105.patch",
+      "exit": 0,
+      "bytes": 1029,
+      "sha256": "e5790c18c514dcb39c8d651644a319841d2c3f069e2e1bb99a8cf8ab98955491",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sc/inc/subtotalparam.hxx",
+      "file": "parts/0106.patch",
+      "exit": 0,
+      "bytes": 541,
+      "sha256": "b51e6b68ab6968b51483d04c7455e2ed9f2936d87ab368e8d53f424b62842d46",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sc/source/ui/miscdlgs/protectiondlg.cxx",
+      "file": "parts/0107.patch",
+      "exit": 0,
+      "bytes": 754,
+      "sha256": "9bd6582ae2ecb25777d8fd5af27ae9749612c397c904234736dea58b5e0c58f5",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sfx2/source/appl/appdata.cxx",
+      "file": "parts/0108.patch",
+      "exit": 0,
+      "bytes": 960,
+      "sha256": "33424b56cfc6b5205c7324a4a8a8d593bcfbd34aa4453383fa4480b0ac0fb19c",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sfx2/source/dialog/passwd.cxx",
+      "file": "parts/0109.patch",
+      "exit": 0,
+      "bytes": 1294,
+      "sha256": "63c2cacf4d11e057c4c91313ba71e4396c0b8707409306076453b6e2dfc348f9",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sfx2/source/inc/appdata.hxx",
+      "file": "parts/0110.patch",
+      "exit": 0,
+      "bytes": 601,
+      "sha256": "0aa24eddd8f7ce9cf7255f0f560f408c9b634bf08f885c3d7a6f64eb3161e830",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/ComponentTarget.mk",
+      "file": "parts/0111.patch",
+      "exit": 0,
+      "bytes": 832,
+      "sha256": "c305ccd942bd7615f53656d89a2d0699a9199fc4ed6bbad0d9677f952ce6fe60",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/LinkTarget.mk",
+      "file": "parts/0112.patch",
+      "exit": 0,
+      "bytes": 1654,
+      "sha256": "169eac1ade0a6678c316c297eabaa52b29bf27180967f28bfdd408135fc70aa4",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/Rdb.mk",
+      "file": "parts/0113.patch",
+      "exit": 0,
+      "bytes": 737,
+      "sha256": "6a3ccdad87557f5114f44f9d06c7641d77ae8b743450c728887b297b4d445a37",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/extensions/pre_BuildTools.mk",
+      "file": "parts/0114.patch",
+      "exit": 0,
+      "bytes": 563,
+      "sha256": "94220f5d0b69673fa065c77e11ef6210e43d23756b1a2afe307f92160b2fea0b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/platform/com_GCC_defs.mk",
+      "file": "parts/0115.patch",
+      "exit": 0,
+      "bytes": 525,
+      "sha256": "0e02078e4f453384d5bee0add3b61709d93d3726f079f6808b27b8b0cfca7939",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/platform/com_MSC_class.mk",
+      "file": "parts/0116.patch",
+      "exit": 0,
+      "bytes": 7534,
+      "sha256": "dab3c641a78996c8625346c207dd4cb16a769efe6a8a67ef997eac22d1ac13e8",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/platform/com_MSC_defs.mk",
+      "file": "parts/0117.patch",
+      "exit": 0,
+      "bytes": 1702,
+      "sha256": "f7891510eda69f103a4caebdb4a7abffa95dd16cb04079fd3c14d099cae343ee",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/platform/macosx.mk",
+      "file": "parts/0118.patch",
+      "exit": 0,
+      "bytes": 4812,
+      "sha256": "2962e2b7ba399c78a21b9ec63f3969a82da5f1cbc6c2eaa22fecda46f25e3ec1",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gbuild/platform/unxgcc.mk",
+      "file": "parts/0119.patch",
+      "exit": 0,
+      "bytes": 1625,
+      "sha256": "72c6b22b45fe3523d4683fe2701f606009c6064f0307a8cfafa2ea6be9e6e59b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "solenv/gcc-wrappers/wrapper.cxx",
+      "file": "parts/0120.patch",
+      "exit": 0,
+      "bytes": 586,
+      "sha256": "4f9728433be71a6f0606597c0fa4c08a040369042b1a44a114438648d02d7565",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "static/Module_static.mk",
+      "file": "parts/0121.patch",
+      "exit": 0,
+      "bytes": 990,
+      "sha256": "8b8e0199ac26393a672fa72fdeca324fd9a82f730f5782c5e9c45380740c68af",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "static/source/wasmbridgegen/wasmbridgegen.cxx",
+      "file": "parts/0122.patch",
+      "exit": 0,
+      "bytes": 7501,
+      "sha256": "b2e5f17fb31d16e953074d88d306bbf75a6324834623bdfd10bf2ba2c247ea6c",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "svl/Library_svl.mk",
+      "file": "parts/0123.patch",
+      "exit": 0,
+      "bytes": 735,
+      "sha256": "db87889889796b8771223816d811a8f7a0f7d0aa10d9a2086fb585a717a87b8e",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "svl/source/crypto/cryptosign.cxx",
+      "file": "parts/0124.patch",
+      "exit": 0,
+      "bytes": 1275,
+      "sha256": "7273aa3b61dfe53b7e53e620a92156b70061a86ccc78763fa8709f6ab39b493f",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "svl/source/misc/PasswordHelper.cxx",
+      "file": "parts/0125.patch",
+      "exit": 0,
+      "bytes": 1094,
+      "sha256": "e5d8396112e0f14246f9ecde58b52def564ddf98d42a32e946b49e44e1cc18ba",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "svx/Library_svx.mk",
+      "file": "parts/0126.patch",
+      "exit": 0,
+      "bytes": 417,
+      "sha256": "0a0392d57dd2a7f1facb63af092eb21285972866db50e4c7252a97c303b997d9",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "svx/Library_svxcore.mk",
+      "file": "parts/0127.patch",
+      "exit": 0,
+      "bytes": 412,
+      "sha256": "7c3035f83e6846f754837f31cb64ec8310b5d70b588feb16721e36ce9b67e733",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sw/Library_sw.mk",
+      "file": "parts/0128.patch",
+      "exit": 0,
+      "bytes": 383,
+      "sha256": "f2b5f6d2a605449811c9cb70b354cc578097868602e6d8cc100f438a597990c5",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "sw/Library_swui.mk",
+      "file": "parts/0129.patch",
+      "exit": 0,
+      "bytes": 1157,
+      "sha256": "cbee0d70ac24434557dda3cef4afeaa37bc00615394bd67aa6d996e56469c7cb",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "uui/Library_uui.mk",
+      "file": "parts/0130.patch",
+      "exit": 0,
+      "bytes": 924,
+      "sha256": "c40d79f926d19f498147d941dfb74502a0d95e04ab7c67a9412be52326ad0556",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "uui/source/masterpasscrtdlg.cxx",
+      "file": "parts/0131.patch",
+      "exit": 0,
+      "bytes": 665,
+      "sha256": "2c9573830796dd2c05aae3819500c4a38091063878344cd427d7c04638cfe312",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/Library_vclplug_osx.mk",
+      "file": "parts/0132.patch",
+      "exit": 0,
+      "bytes": 770,
+      "sha256": "777836411a4cc899ade11e940e8f95a319f2e01f0bbfc92dae968e45ec29f62d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/qa/cppunit/physicalfontcollection.cxx",
+      "file": "parts/0133.patch",
+      "exit": 0,
+      "bytes": 2632,
+      "sha256": "b4e2c97a14344b59d1f052b39442cba01342623ed4ada85c2d8b0c028e243d48",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/quartz/SystemFontList.cxx",
+      "file": "parts/0134.patch",
+      "exit": 0,
+      "bytes": 2131,
+      "sha256": "7c678b39c29924acab2346849ff6f34f7574ee7972ffd48233c2b553d9ed1d4d",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/source/font/PhysicalFontCollection.cxx",
+      "file": "parts/0135.patch",
+      "exit": 0,
+      "bytes": 1536,
+      "sha256": "abfc750f3c59858da5392644fa3017b066dae510a361f5f99d5982b19a94c737",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/source/image/ImplImageTree.cxx",
+      "file": "parts/0136.patch",
+      "exit": 0,
+      "bytes": 731,
+      "sha256": "b18e5cdab0e9a8f2d4c7e07264c9d2953e966cfbe6427d6c2d7bddb24923e88b",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/source/window/builder.cxx",
+      "file": "parts/0137.patch",
+      "exit": 0,
+      "bytes": 1319,
+      "sha256": "7d82c641db41cbbdb59e8e5fc48da2a8e8a97c6016545e4e5ad28b9676c8897e",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "vcl/win/app/salshl.cxx",
+      "file": "parts/0138.patch",
+      "exit": 0,
+      "bytes": 611,
+      "sha256": "e96841b71aa849816bdd839dbe8bc49216ddb22761709ce71bbcbf8f93aaff1a",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "winaccessibility/Library_winaccessibility.mk",
+      "file": "parts/0139.patch",
+      "exit": 0,
+      "bytes": 686,
+      "sha256": "b21358bf70703066143566775e8be76a178e9b9b5580359b1b65cee538e228b5",
+      "stderr_bytes": 0
+    },
+    {
+      "path": "xmlsecurity/Library_xsec_xmlsec.mk",
+      "file": "parts/0140.patch",
+      "exit": 0,
+      "bytes": 841,
+      "sha256": "f64b7779f0e10c82104a59f68315008f5e4cbdb3f3a09c5f247e17c552e4cf17",
+      "stderr_bytes": 0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+diff --git a/bridges/CustomTarget_rtti_table.mk b/bridges/CustomTarget_rtti_table.mk
+new file mode 100644
+index 000000000..c0c9468ae
+--- /dev/null
++++ b/bridges/CustomTarget_rtti_table.mk
+@@ -0,0 +1,37 @@
++# -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t; fill-column: 100 -*-
++#
++# This file is part of the LibreOffice project.
++#
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++#
++
++# LO-OHOS 0049: For builds without dynamic loading, generate a C++ table mapping the
++# mangled names of all UNO exception types to their real std::type_info objects (used
++# by bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx, whose dlsym-based RTTI lookup
++# cannot work without a dynamic symbol table). Mirrors CustomTarget_gcc3_wasm.mk,
++# which shows how wasmbridgegen is invoked; the cpp/asm/exp outputs are written
++# alongside but are not used for non-EMSCRIPTEN builds.
++
++$(eval $(call gb_CustomTarget_CustomTarget,bridges/rtti-table))
++
++$(eval $(call gb_CustomTarget_register_targets,bridges/rtti-table, \
++    rtti-table.cxx \
++))
++
++$(gb_CustomTarget_workdir)/bridges/rtti-table/rtti-table.cxx \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/generated-cxx.cxx \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/generated-asm.s \
++$(gb_CustomTarget_workdir)/bridges/rtti-table/exports: \
++        $(call gb_Executable_get_target_for_build,wasmbridgegen) \
++        $(call gb_UnoApi_get_target,udkapi) \
++        $(call gb_UnoApi_get_target,offapi)
++	$(call gb_Executable_get_command,wasmbridgegen) \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/generated-cxx.cxx \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/generated-asm.s \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/exports \
++        $(gb_CustomTarget_workdir)/bridges/rtti-table/rtti-table.cxx \
++        +$(call gb_UnoApi_get_target,udkapi) +$(call gb_UnoApi_get_target,offapi)
++
++# vim: set noet sw=4 ts=4:

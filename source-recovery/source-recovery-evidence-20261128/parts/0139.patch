@@ -1,0 +1,15 @@
+diff --git a/winaccessibility/Library_winaccessibility.mk b/winaccessibility/Library_winaccessibility.mk
+index fd4325845..a4fd7a29e 100644
+--- a/winaccessibility/Library_winaccessibility.mk
++++ b/winaccessibility/Library_winaccessibility.mk
+@@ -21,7 +21,10 @@ $(eval $(call gb_Library_set_include,winaccessibility,\
+ 
+ $(eval $(call gb_Library_use_sdk_api,winaccessibility))
+ 
++# The headless static helper exposes no desktop accessibility bridge.
++ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_Library_set_componentfile,winaccessibility,winaccessibility/source/service/winaccessibility,services))
++endif
+ 
+ $(eval $(call gb_Library_use_common_precompiled_header,winaccessibility))
+ 

@@ -1,0 +1,16 @@
+diff --git a/external/librevenge/ExternalPackage_librevenge.mk b/external/librevenge/ExternalPackage_librevenge.mk
+index 4ed404c63..718b54afc 100644
+--- a/external/librevenge/ExternalPackage_librevenge.mk
++++ b/external/librevenge/ExternalPackage_librevenge.mk
+@@ -11,9 +11,9 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,librevenge,librevenge))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,librevenge,librevenge))
+ 
+-ifeq ($(OS),MACOSX)
++ifeq ($(OS)-$(DISABLE_DYNLOADING),MACOSX-)
+ $(eval $(call gb_ExternalPackage_add_file,librevenge,$(LIBO_LIB_FOLDER)/librevenge-0.0.0.dylib,src/lib/.libs/librevenge-0.0.0.dylib))
+-else ifeq ($(OS),WNT)
++else ifeq ($(OS)-$(DISABLE_DYNLOADING),WNT-)
+ $(eval $(call gb_ExternalPackage_add_file,librevenge,$(LIBO_LIB_FOLDER)/librevenge-0.0.dll,src/lib/.libs/librevenge-0.0.dll))
+ else ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_ExternalPackage_add_file,librevenge,$(LIBO_LIB_FOLDER)/librevenge-0.0-lo.so.0,src/lib/.libs/librevenge-0.0-lo.so.0.0.$(REVENGE_VERSION_MICRO)))

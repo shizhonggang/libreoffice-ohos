@@ -1,0 +1,13 @@
+diff --git a/external/libwpd/Library_wpd.mk b/external/libwpd/Library_wpd.mk
+index b0437ed39..f86424328 100644
+--- a/external/libwpd/Library_wpd.mk
++++ b/external/libwpd/Library_wpd.mk
+@@ -28,7 +28,7 @@ $(eval $(call gb_Library_set_precompiled_header,wpd,external/libwpd/inc/pch/prec
+ 
+ $(eval $(call gb_Library_add_defs,wpd,\
+ 	-DBOOST_ALL_NO_LIB \
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DLIBWPD_BUILD \
+ 	-DNDEBUG \
+ ))

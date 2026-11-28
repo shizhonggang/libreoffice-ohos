@@ -1,0 +1,16 @@
+diff --git a/idl/source/objects/types.cxx b/idl/source/objects/types.cxx
+index 56ee05400..ebd2bc5d2 100644
+--- a/idl/source/objects/types.cxx
++++ b/idl/source/objects/types.cxx
+@@ -249,8 +249,10 @@ void SvMetaType::WriteSfxItem(
+ 
+     // write the implementation part
+     rOutStm.WriteOString( "#ifdef SFX_TYPEMAP" ) << endl;
+-    rOutStm.WriteOString( "#if !defined(_WIN32) && (defined(DISABLE_DYNLOADING) && (defined(ANDROID) || defined(IOS) || defined(__EMSCRIPTEN__) || defined(LINUX)))" ) << endl;
++    rOutStm.WriteOString( "#if !defined(_WIN32) && (defined(DISABLE_DYNLOADING) && (defined(ANDROID) || defined(IOS) || defined(__EMSCRIPTEN__) || defined(LINUX) || defined(MACOSX)))" ) << endl;
+     rOutStm.WriteOString( "__attribute__((__weak__))" ) << endl;
++    rOutStm.WriteOString( "#elif defined(_WIN32) && defined(DISABLE_DYNLOADING)" ) << endl;
++    rOutStm.WriteOString( "__declspec(selectany)" ) << endl;
+     rOutStm.WriteOString( "#endif" ) << endl;
+     rOutStm.WriteOString( "constinit const " ).WriteOString( aTypeName ).WriteOString( aVarName )
+            .WriteOString( " = " ) << endl;

@@ -1,0 +1,13 @@
+diff --git a/external/libstaroffice/ExternalProject_libstaroffice.mk b/external/libstaroffice/ExternalProject_libstaroffice.mk
+index 4279b8323..8a1d8cbda 100644
+--- a/external/libstaroffice/ExternalProject_libstaroffice.mk
++++ b/external/libstaroffice/ExternalProject_libstaroffice.mk
+@@ -43,7 +43,7 @@ $(call gb_ExternalProject_get_state_target,libstaroffice,build) :
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 			$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/lib/.libs/libstaroffice-0.0.0.dylib \
+ 		) \

@@ -1,0 +1,14 @@
+diff --git a/include/LibreOfficeKit/LibreOfficeKit.h b/include/LibreOfficeKit/LibreOfficeKit.h
+index ade0ae67f..f0eb9e2cc 100644
+--- a/include/LibreOfficeKit/LibreOfficeKit.h
++++ b/include/LibreOfficeKit/LibreOfficeKit.h
+@@ -570,6 +570,9 @@ struct LibreOfficeKitDocumentClassStruct
+     /// @see lok::Document::setColorPreviewState().
+     void (*setColorPreviewState) (LibreOfficeKitDocument* pThis, int nId, bool nEnabled);
+ 
++    // DeepSeek Kit: synchronously calculate every formula; return zero on failure.
++    int (*calculateAll)(LibreOfficeKitDocument* pThis);
++
+ #endif // defined LOK_USE_UNSTABLE_API || defined LIBO_INTERNAL_ONLY
+ };
+ 

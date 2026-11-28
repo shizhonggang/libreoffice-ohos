@@ -1,0 +1,13 @@
+diff --git a/external/libwps/Library_wps.mk b/external/libwps/Library_wps.mk
+index 78ade9143..64b798a85 100644
+--- a/external/libwps/Library_wps.mk
++++ b/external/libwps/Library_wps.mk
+@@ -27,7 +27,7 @@ $(eval $(call gb_Library_set_precompiled_header,wps,external/libwps/inc/pch/prec
+ 
+ $(eval $(call gb_Library_add_defs,wps,\
+ 	-DBUILD_WPS\
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DNDEBUG \
+ ))
+ 

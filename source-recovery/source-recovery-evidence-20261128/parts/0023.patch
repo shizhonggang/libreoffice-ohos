@@ -1,0 +1,15 @@
+diff --git a/embedserv/Library_emser.mk b/embedserv/Library_emser.mk
+index d80d63d0c..21de7a5a1 100644
+--- a/embedserv/Library_emser.mk
++++ b/embedserv/Library_emser.mk
+@@ -10,7 +10,10 @@
+ 
+ $(eval $(call gb_Library_Library,emser))
+ 
++# The private static helper is not an out-of-process OLE server.
++ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_Library_set_componentfile,emser,embedserv/util/emser,services))
++endif
+ 
+ $(eval $(call gb_Library_set_include,emser,\
+ 	-I$(SRCDIR)/embedserv/source/inc \

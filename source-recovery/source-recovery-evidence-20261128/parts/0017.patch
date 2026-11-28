@@ -1,0 +1,28 @@
+diff --git a/dbaccess/source/core/dataaccess/databasecontext.cxx b/dbaccess/source/core/dataaccess/databasecontext.cxx
+index 17409743d..6006c2e85 100644
+--- a/dbaccess/source/core/dataaccess/databasecontext.cxx
++++ b/dbaccess/source/core/dataaccess/databasecontext.cxx
+@@ -696,12 +696,9 @@ void ODatabaseContext::databaseDocumentURLChange( const OUString& _rOldURL, cons
+     m_aDatabaseObjects.erase( oldPos );
+ }
+ 
++#if HAVE_FEATURE_SCRIPTING
+ void ODatabaseContext::onBasicManagerCreated( const Reference< XModel >& _rxForDocument, BasicManager& _rBasicManager )
+ {
+-#if !HAVE_FEATURE_SCRIPTING
+-    (void) _rxForDocument;
+-    (void) _rBasicManager;
+-#else
+     // if it's a database document ...
+     Reference< XOfficeDatabaseDocument > xDatabaseDocument( _rxForDocument, UNO_QUERY );
+     // ... or a sub document of a database document ...
+@@ -715,8 +712,8 @@ void ODatabaseContext::onBasicManagerCreated( const Reference< XModel >& _rxForD
+     // ... whose BasicManager has just been created, then add the global DatabaseDocument variable to its scope.
+     if ( xDatabaseDocument.is() )
+         _rBasicManager.SetGlobalUNOConstant( u"ThisDatabaseDocument"_ustr, Any( xDatabaseDocument ) );
+-#endif
+ }
++#endif
+ 
+ }   // namespace dbaccess
+ 

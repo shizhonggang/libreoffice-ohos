@@ -1,0 +1,16 @@
+diff --git a/external/libmwaw/ExternalPackage_libmwaw.mk b/external/libmwaw/ExternalPackage_libmwaw.mk
+index 6f3f27ccc..652b47b12 100644
+--- a/external/libmwaw/ExternalPackage_libmwaw.mk
++++ b/external/libmwaw/ExternalPackage_libmwaw.mk
+@@ -11,9 +11,9 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,libmwaw,libmwaw))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,libmwaw,libmwaw))
+ 
+-ifeq ($(OS),MACOSX)
++ifeq ($(OS)-$(DISABLE_DYNLOADING),MACOSX-)
+ $(eval $(call gb_ExternalPackage_add_file,libmwaw,$(LIBO_LIB_FOLDER)/libmwaw-0.3.3.dylib,src/lib/.libs/libmwaw-0.3.3.dylib))
+-else ifeq ($(OS),WNT)
++else ifeq ($(OS)-$(DISABLE_DYNLOADING),WNT-)
+ $(eval $(call gb_ExternalPackage_add_file,libmwaw,$(LIBO_LIB_FOLDER)/libmwaw-0.3.dll,src/lib/.libs/libmwaw-0.3.dll))
+ else ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_ExternalPackage_add_file,libmwaw,$(LIBO_LIB_FOLDER)/libmwaw-0.3-lo.so.3,src/lib/.libs/libmwaw-0.3-lo.so.3.0.$(MWAW_VERSION_MICRO)))

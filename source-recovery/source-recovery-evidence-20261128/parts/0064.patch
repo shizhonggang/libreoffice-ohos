@@ -1,0 +1,16 @@
+diff --git a/external/libwps/ExternalPackage_libwps.mk b/external/libwps/ExternalPackage_libwps.mk
+index daa17c117..c0c606b77 100644
+--- a/external/libwps/ExternalPackage_libwps.mk
++++ b/external/libwps/ExternalPackage_libwps.mk
+@@ -11,9 +11,9 @@ $(eval $(call gb_ExternalPackage_ExternalPackage,libwps,libwps))
+ 
+ $(eval $(call gb_ExternalPackage_use_external_project,libwps,libwps))
+ 
+-ifeq ($(OS),MACOSX)
++ifeq ($(OS)-$(DISABLE_DYNLOADING),MACOSX-)
+ $(eval $(call gb_ExternalPackage_add_file,libwps,$(LIBO_LIB_FOLDER)/libwps-0.4.4.dylib,src/lib/.libs/libwps-0.4.4.dylib))
+-else ifeq ($(OS),WNT)
++else ifeq ($(OS)-$(DISABLE_DYNLOADING),WNT-)
+ $(eval $(call gb_ExternalPackage_add_file,libwps,$(LIBO_LIB_FOLDER)/libwps-0.4.dll,src/lib/.libs/libwps-0.4.dll))
+ else ifeq ($(DISABLE_DYNLOADING),)
+ $(eval $(call gb_ExternalPackage_add_file,libwps,$(LIBO_LIB_FOLDER)/libwps-0.4-lo.so.4,src/lib/.libs/libwps-0.4-lo.so.4.0.$(WPS_VERSION_MICRO)))

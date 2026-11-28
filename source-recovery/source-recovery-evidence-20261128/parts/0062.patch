@@ -1,0 +1,13 @@
+diff --git a/external/libwpg/ExternalProject_libwpg.mk b/external/libwpg/ExternalProject_libwpg.mk
+index dc6bdf7d6..f5cb1b793 100644
+--- a/external/libwpg/ExternalProject_libwpg.mk
++++ b/external/libwpg/ExternalProject_libwpg.mk
+@@ -42,7 +42,7 @@ $(call gb_ExternalProject_get_state_target,libwpg,build) :
+ 				'LDFLAGS=-Wl$(COMMA)-z$(COMMA)origin \
+ 					-Wl$(COMMA)-rpath$(COMMA)\$$$$ORIGIN') \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/src/lib/.libs/libwpg-0.3.3.dylib \
+ 		) \

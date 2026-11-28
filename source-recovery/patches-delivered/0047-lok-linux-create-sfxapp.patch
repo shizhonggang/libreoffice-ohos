@@ -1,0 +1,29 @@
+--- a/desktop/source/lib/init.cxx
++++ b/desktop/source/lib/init.cxx
+@@ -156,7 +156,9 @@
+ #include <com/sun/star/view/XSelectionSupplier.hpp>
+ 
+ #include <editeng/flstitem.hxx>
+-#if defined IOS || defined MACOSX || defined _WIN32
++#if defined IOS || defined MACOSX || defined _WIN32 || defined(__linux__)
++// LO-OHOS (step3): the unipoll LOK path on Linux also needs the SfxApplication
++// declaration (see the SfxApplication::GetOrCreate() call in the unipoll branch).
+ #include <sfx2/app.hxx>
+ #endif
+ #include <sfx2/objsh.hxx>
+@@ -8414,7 +8416,15 @@
+                 SAL_INFO("lok", "RequestHandler ready -- continuing");
+             }
+             else
++            {
+                 InitVCL();
++                // LO-OHOS (step3): the unipoll LOK path skips soffice_main(), which is the
++                // normal creator of the SfxApplication singleton. DOCX import dereferences
++                // SfxGetpApp()->GetFilterMatcher() unconditionally, so create the singleton
++                // here just like the iOS/macOS/Windows block above already does; otherwise
++                // the first document load crashes on a NULL SfxApplication.
++                SfxApplication::GetOrCreate();
++            }
+         }
+ 
+         if (eStage != SECOND_INIT)

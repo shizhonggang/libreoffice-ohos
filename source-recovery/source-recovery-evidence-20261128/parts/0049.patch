@@ -1,0 +1,13 @@
+diff --git a/external/liborcus/Library_orcus-parser.mk b/external/liborcus/Library_orcus-parser.mk
+index 5d8b5f08a..9d1d0388e 100644
+--- a/external/liborcus/Library_orcus-parser.mk
++++ b/external/liborcus/Library_orcus-parser.mk
+@@ -31,7 +31,7 @@ $(eval $(call gb_Library_set_include,orcus-parser,\
+ $(eval $(call gb_Library_add_defs,orcus-parser,\
+ 	-DHAVE_FILESYSTEM \
+ 	-DBOOST_ALL_NO_LIB \
+-	-D__ORCUS_PSR_BUILDING_DLL \
++	$(if $(DISABLE_DYNLOADING),-D__ORCUS_PSR_STATIC_LIB,-D__ORCUS_PSR_BUILDING_DLL) \
+ ))
+ 
+ # Needed when building against MSVC in C++17 mode, as

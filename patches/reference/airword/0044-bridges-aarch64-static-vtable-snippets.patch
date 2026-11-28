@@ -1,0 +1,308 @@
+From: AirWord OHOS port
+Date: 2026-10-04
+Subject: [PATCH] bridges aarch64: 静态 vtable 片段表（0044，无 exec 内存根治——撤销 0042/0043 exec 方案）
+
+终局定案（手机+PC 六路实测）：无 ACL 的鸿蒙应用没有任何进程内 exec 通道——
+匿名 mprotect 加 EXEC=EINVAL(22)、匿名 RWX 创建期 mmap=EINVAL、memfd RX 映射
+MAP_SHARED 与 MAP_PRIVATE 均=EACCES(13)、mkstemp(hmdfs) 文件 RX=拒。
+0039 两段式 / 0041 双映射 / 0042 探测防护 / 0043 libffi 配方全部不可行。
+
+根治=消灭运行时代码生成本身（用户口径的正确解："没用 JIT 就没有 JIT 限制"）：
+对齐 gcc3_ios ios64_helper.s 的静态片段表思路——
+1. vtablesnippets.s（本补丁随附生成器脚本，产物已入树）：
+   512×64 界格静态表，每条 12 字节：movz x9,#fi; movz x10,#vo_bytes;
+   b vtableSlotCall。__APPLE__ 双分支供 mac build 侧汇编（哑符号）。
+2. cpp2uno.cxx：__OHOS__ 下 addLocalFunctions 槽位改查表（界格溢出 abort
+   并打印 observed max），getBlockSize 去代码区，generateCodeSnippet 不参与
+   编译；非 OHOS 平台保留上游路径零漂移。
+3. vtablefactory.cxx：OHOS createBlock = 纯数据块（匿名 RW mmap），撤销
+   0042/0043 的 memfd/mkstemp 全部 exec 尝试；行为签名
+   "pure-data block (static snippets)"。
+4. app.cxx：撤销 0042 的 exec 探测防护（过桥已静态安全），恢复 0040 语义。
+5. Library_cpp_uno.mk：AARCH64 桥 asm 对象追加 vtablesnippets。
+
+手机 Mate60Pro 全链验收 PASS（_runs/mate60pro-fix-20261004/AirWord-phone-r3/）：
+双标记齐发（pure-data block + static snippet vtable in use grid 512x64）、
+扩展同步零异常、四卡片首页渲染（2x2 卡片+菜单栏）、Writer 完整打开
+（工具栏/样式栏/标尺/光标/软键盘）、文本注入 "AirWord0044" 可见且带光标、
+进程长存活、零 crash。已知遗留：新装首启引擎 +3s 有序退出一次（首启
+profile 初始化特有，点重新开始即好，根因待查）；菜单栏右缘截断/卡片
+副标题断词为轻微排版项。
+
+随附生成器：见本补丁尾部 gen_vtablesnippets_0044.py 段落（重放本补丁后运行
+生成 vtablesnippets.s，或直接从树内现成文件取）。
+
+---
+--- a/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx	2026-10-04 19:15:12
++++ b/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx	2026-10-04 19:15:12
+@@ -476,7 +476,53 @@
+ namespace {
+ 
+ std::size_t const codeSnippetSize = 8 * 4;
++
++#ifdef __OHOS__
++/* AirWord 0044(2026-10-04): 静态 vtable 片段表（vtablesnippets.s，对齐
++ * gcc3_ios ios64_helper.s 思路）——鸿蒙全形态拒绝无 ACL 应用的一切进程内
++ * exec 通道（mprotect 加 EXEC=EINVAL / 匿名 RWX mmap=EINVAL / memfd 与文件
++ * RX 映射=EACCES，手机+PC 六路实测），旧"块内运行期生成 6 指令片段"必死。
++ * 表条目 = movz x9,#fi; movz x10,#vo_bytes; b vtableSlotCall（12 字节定长，
++ * [fi][vo] 布局），vtable 块退化为纯函数指针数据（RW 即可）。
++ * 界格与 .s 生成参数必须同步（FI_MAX=512/VO_MAX=64）。 */
++extern "C" char __vtableSnippetBase[];
++
++sal_Int32 const VSNIP_FI_MAX = 512;
++sal_Int32 const VSNIP_VO_MAX = 64;
++std::size_t const vsnipEntrySize = 12;
++
++void const * staticCodeSnippet(sal_Int32 functionIndex, sal_Int32 vtableOffset)
++{
++    static sal_Int32 s_maxFi = 0;
++    static sal_Int32 s_maxVo = 0;
++    if (functionIndex > s_maxFi) s_maxFi = functionIndex;
++    if (vtableOffset > s_maxVo) s_maxVo = vtableOffset;
++    if (functionIndex < 0 || functionIndex >= VSNIP_FI_MAX
++        || vtableOffset < 0 || (vtableOffset / 8) >= VSNIP_VO_MAX)
++    {
++        fprintf(stderr,
++                "AIRWORD-VTF: FATAL static snippet grid overflow fi=%d vo=%d "
++                "(grid %dx%d, observed max fi=%d vo=%d) — extend vtablesnippets.s\n",
++                functionIndex, vtableOffset, VSNIP_FI_MAX, VSNIP_VO_MAX,
++                s_maxFi, s_maxVo);
++        fflush(stderr);
++        abort();
++    }
++    static bool s_logged = false;
++    if (!s_logged) {
++        s_logged = true;
++        fprintf(stderr, "AIRWORD-VTF: static snippet vtable in use "
++                        "(grid %dx%d, first fi=%d vo=%d)\n",
++                VSNIP_FI_MAX, VSNIP_VO_MAX, functionIndex, vtableOffset);
++        fflush(stderr);
++    }
++    return __vtableSnippetBase
++        + (std::size_t)(functionIndex * VSNIP_VO_MAX + vtableOffset / 8)
++            * vsnipEntrySize;
++}
++#endif
+ 
++#ifndef __OHOS__
+ unsigned char * generateCodeSnippet(
+     unsigned char * code, sal_Int32 functionIndex, sal_Int32 vtableOffset)
+ {
+@@ -500,6 +546,7 @@
+         = reinterpret_cast<unsigned long>(&vtableSlotCall);
+     return code + codeSnippetSize;
+ }
++#endif /* !__OHOS__（静态片段表下无运行期代码生成，generateCodeSnippet 不参与编译） */
+ 
+ }
+ 
+@@ -513,7 +560,12 @@
+ std::size_t bridges::cpp_uno::shared::VtableFactory::getBlockSize(
+     sal_Int32 slotCount)
+ {
++#ifdef __OHOS__
++    /* AirWord 0044: 静态片段表——块内只有槽位数组（+2 RTTI/offset 头），无代码区 */
++    return (slotCount + 2) * sizeof (Slot);
++#else
+     return (slotCount + 2) * sizeof (Slot) + slotCount * codeSnippetSize;
++#endif
+ }
+ 
+ namespace {
+@@ -546,6 +598,9 @@
+ #endif
+     (*slots) -= functionCount;
+     Slot * s = *slots;
++#ifdef __OHOS__
++    /* AirWord 0044: 槽位指向静态片段表——块内零代码生成，code 指针原地不动
++     *（flushCode 空区间天然 no-op）。非 OHOS 平台保留上游代码生成路径。 */
+     for (sal_Int32 i = 0; i != type->nMembers; ++i) {
+         typelib_TypeDescription * td = nullptr;
+         TYPELIB_DANGER_GET(&td, type->ppMembers[i]);
+@@ -556,6 +611,32 @@
+                 typelib_InterfaceAttributeTypeDescription * atd
+                     = reinterpret_cast<
+                         typelib_InterfaceAttributeTypeDescription *>(td);
++                (s++)->fn = staticCodeSnippet(functionOffset++, vtableOffset);
++                if (!atd->bReadOnly) {
++                    (s++)->fn = staticCodeSnippet(functionOffset++, vtableOffset);
++                }
++                break;
++            }
++        case typelib_TypeClass_INTERFACE_METHOD:
++            (s++)->fn = staticCodeSnippet(functionOffset++, vtableOffset);
++            break;
++        default:
++            assert(false);
++        }
++        TYPELIB_DANGER_RELEASE(td);
++    }
++    return code;
++#else
++    for (sal_Int32 i = 0; i != type->nMembers; ++i) {
++        typelib_TypeDescription * td = nullptr;
++        TYPELIB_DANGER_GET(&td, type->ppMembers[i]);
++        assert(td != nullptr);
++        switch (td->eTypeClass) {
++        case typelib_TypeClass_INTERFACE_ATTRIBUTE:
++            {
++                typelib_InterfaceAttributeTypeDescription * atd
++                    = reinterpret_cast<
++                        typelib_InterfaceAttributeTypeDescription *>(td);
+                 // Getter:
+                 (s++)->fn = code + writetoexecdiff;
+                 code = generateCodeSnippet(
+@@ -578,6 +659,7 @@
+         TYPELIB_DANGER_RELEASE(td);
+     }
+     return code;
++#endif
+ }
+ 
+ void bridges::cpp_uno::shared::VtableFactory::flushCode(
+--- a/bridges/source/cpp_uno/shared/vtablefactory.cxx	2026-10-04 19:15:12
++++ b/bridges/source/cpp_uno/shared/vtablefactory.cxx	2026-10-04 19:15:12
+@@ -272,7 +272,36 @@
+     block.start = block.exec = rtl_arena_alloc(m_arena, &block.size);
+     if (block.start != nullptr) {
+         return true;
++    }
++#endif
++#ifdef __OHOS__
++    /* AirWord 0044(2026-10-04 手机+PC 六路实测终案): 鸿蒙全形态拒绝无 ACL
++     * 应用的一切进程内 exec 通道——匿名 mprotect 加 EXEC=EINVAL(22)、匿名
++     * RWX 创建期 mmap=EINVAL、memfd RX 映射(SHARED 与 PRIVATE 均)=EACCES(13)、
++     * mkstemp(hmdfs) 文件 RX 映射=拒。0039-0043 的全部 exec 方案（两段式
++     * mprotect / 双映射 / memfd）在此环境下无解。
++     * 终案=桥侧静态片段表（见 gcc3_linux_aarch64/{cpp2uno.cxx,vtablesnippets.s}）：
++     * vtable 块退化为纯函数指针数据，【零运行时代码生成】——本分支只发一块
++     * 普通 RW 匿名内存即可（无 JIT、无 exec、无 ACL 依赖，"没用 JIT"字面成立）。
++     * 行为签名：首块打 "pure-data block (static snippets)"。 */
++    block.start = block.exec = mmap(nullptr, block.size,
++                                    PROT_READ | PROT_WRITE,
++                                    MAP_PRIVATE | MAP_ANON, -1, 0);
++    if (block.start == MAP_FAILED) {
++        block.start = block.exec = nullptr;
++        return false;
++    }
++    block.fd = -1;
++    {
++        static bool s_logged = false;
++        if (!s_logged) {
++            s_logged = true;
++            fprintf(stderr, "AIRWORD-VTF: pure-data block (static snippets) size=%zu\n",
++                    (size_t)block.size);
++            fflush(stderr);
++        }
+     }
++    return true;
+ #endif
+ 
+     osl::Security aSecurity;
+@@ -354,9 +383,14 @@
+         }
+ #ifdef __OHOS__
+         /* AirWord 0037 兜底：PROT_EXEC 文件映射被拒时降级 RW-only
+-         *（exec==start，freeBlock 同步防双 munmap）。 */
++         *（exec==start，freeBlock 同步防双 munmap）。
++         * 0042：此态=桥跳板不可执行，任何 cppu::throwException 过桥都会
++         * SEGV_ACCERR（0040 的 catch 救不了——异常没活着到 catch 点）。
++         * 置环境旗标 AIRWORD_VTABLE_NONEXEC，app.cxx 据此跳过启动期
++         * 扩展同步（过桥大户）；后续过桥点随 ACL 到位自然解禁。 */
+         if (block.start != nullptr && block.exec == nullptr) {
+             block.exec = block.start;
++            setenv("AIRWORD_VTABLE_NONEXEC", "1", 1);
+             break;
+         }
+ #endif
+--- a/desktop/source/app/app.cxx	2026-10-04 19:15:12
++++ b/desktop/source/app/app.cxx	2026-10-04 19:15:12
+@@ -152,13 +152,6 @@
+ #else
+ #include <unistd.h>
+ #define GETPID getpid
+-#endif
+-
+-#ifdef __OHOS__
+-/* AirWord 0042: 扩展同步前的桥 exec 能力探测需要 */
+-#include <sys/mman.h>
+-#include <fcntl.h>
+-#include <errno.h>
+ #endif
+ 
+ #if HAVE_EMSCRIPTEN_PROXY_POSIX_SOCKETS
+@@ -1560,45 +1553,16 @@
+      * 上游无 catch → 穿到 soffice_main 顶层 return 42 → 首帧后 80-220ms
+      * "文档引擎已退出"。扩展同步失败不等于应用不可用（bundled 扩展仅影响
+      * 可选功能），降级为日志继续启动——与 cleanExtensionCache 注释"any
+-     * errors here only lead to SAL_WARNs"的上游精神一致。 */
+-    /* AirWord 0042(2026-10-04 PC r2 实证): 0040 的 catch 只能接住【已成功
+-     * 过桥】的异常。当桥 vtable 跳板不可执行（memfd 与文件 RX 映射全被拒
+-     * 的 0037 RW 兜底态）时，cppu::throwException 过桥即 SEGV_ACCERR@跳板
+-     * 页，进程直死、catch 永无机会。首个 vtable 块正是在本次同步调用内
+-     * 懒创建的，vtablefactory 的环境旗标来不及救——必须在调用前自行探测
+-     * exec 能力（同进程同内核视图，非 NAPI 影子页语境，探针可信）。 */
+-    {
+-#ifndef MFD_CLOEXEC
+-#define MFD_CLOEXEC 0x0001U
+-#endif
+-        bool vtableExec = false;
+-        int probeFd = memfd_create("lovtprobe", MFD_CLOEXEC);
+-        if (probeFd != -1) {
+-            if (ftruncate(probeFd, 4096) == 0) {
+-                void* rx = mmap(nullptr, 4096, PROT_READ | PROT_EXEC,
+-                                MAP_SHARED, probeFd, 0);
+-                if (rx != MAP_FAILED) {
+-                    vtableExec = true;
+-                    munmap(rx, 4096);
+-                }
+-            }
+-            close(probeFd);
+-        }
+-        if (!vtableExec) {
+-            fprintf(stderr,
+-                    "AIROFFICE-EXTSYNC-SKIP: bridge non-exec mode "
+-                    "(no RX memfd), skip sync to avoid SEGV at trampoline\n");
+-            fflush(stderr);
+-        } else {
+-            try {
+-                SynchronizeExtensionRepositories(m_bCleanedExtensionCache, this);
+-            } catch (const css::uno::Exception &e) {
+-                SAL_WARN("desktop", "OHOS extension sync failed, continue: " << e.Message);
+-                fprintf(stderr, "AIROFFICE-EXTSYNC-SKIP: %s\n",
+-                        OUStringToOString(e.Message, RTL_TEXTENCODING_UTF8).getStr());
+-                fflush(stderr);
+-            }
+-        }
++     * errors here only lead to SAL_WARNs"的上游精神一致。
++     * 0042 的 exec 探测防护已随 0044 静态片段表撤销——桥过桥不再依赖
++     * 运行期可执行内存，异常可正常穿越到本 catch。 */
++    try {
++        SynchronizeExtensionRepositories(m_bCleanedExtensionCache, this);
++    } catch (const css::uno::Exception &e) {
++        SAL_WARN("desktop", "OHOS extension sync failed, continue: " << e.Message);
++        fprintf(stderr, "AIROFFICE-EXTSYNC-SKIP: %s\n",
++                OUStringToOString(e.Message, RTL_TEXTENCODING_UTF8).getStr());
++        fflush(stderr);
+     }
+ #else
+     SynchronizeExtensionRepositories(m_bCleanedExtensionCache, this);
+--- a_lib_cpp_uno.mk	2026-10-04 19:15:12
++++ b_lib_cpp_uno.mk	2026-10-04 19:15:12
+@@ -25,7 +25,8 @@
+ 
+ ifneq ($(filter ANDROID DRAGONFLY FREEBSD LINUX MACOSX NETBSD OPENBSD,$(OS)),)
+ bridges_SELECTED_BRIDGE := gcc3_linux_aarch64
+-bridge_asm_objects := vtableslotcall
++# AirWord 0044: vtablesnippets = 静态 vtable 片段表（鸿蒙无 exec 内存根治；非 OHOS 平台为无害死代码）
++bridge_asm_objects := vtableslotcall vtablesnippets
+ bridge_exception_objects := abi cpp2uno uno2cpp
+ 
+ $(eval $(call gb_Library_add_exception_objects,$(CPPU_ENV)_uno, \
+
+=== 附：生成器脚本 ===
+#!/usr/bin/env python3
+# AirWord 0044: 生成 vtablesnippets.s（界格变更须同步 cpp2uno.cxx）
+FI_MAX, VO_MAX = 512, 64
+hdr = open("/dev/stdin").read() if False else None

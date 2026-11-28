@@ -1,0 +1,196 @@
+diff --git a/static/source/wasmbridgegen/wasmbridgegen.cxx b/static/source/wasmbridgegen/wasmbridgegen.cxx
+index 2fd3d5d29..d27f7f871 100644
+--- a/static/source/wasmbridgegen/wasmbridgegen.cxx
++++ b/static/source/wasmbridgegen/wasmbridgegen.cxx
+@@ -12,6 +12,7 @@
+ #include <algorithm>
+ #include <cassert>
+ #include <cstdlib>
++#include <cstring>
+ #include <fstream>
+ #include <ios>
+ #include <iostream>
+@@ -49,12 +50,13 @@ namespace
+ {
+     std::cerr
+         << "Usage:\n\n"
+-           "  wasmbridgegen <cpp-output> <asm-output> <exp-output> <registries>\n\n"
++           "  wasmbridgegen <cpp-output> <asm-output> <exp-output> <rtti-table-output> <registries>\n\n"
+            "where each <registry> is '+' (primary) or ':' (secondary), followed by: either a\n"
+            "new- or legacy-format .rdb file, a single .idl file, or a root directory of an\n"
+            ".idl file tree.  For all primary registries, Wasm UNO bridge code is written to\n"
+-           "<cpp-output>/<asm-output>, and to-be-exported exception RTTI symbols are written\n"
+-           "to <exp-output>.\n";
++           "<cpp-output>/<asm-output>, to-be-exported exception RTTI symbols are written\n"
++           "to <exp-output>, and a C++ table mapping the mangled names of the UNO exception\n"
++           "types to their std::type_info objects is written to <rtti-table-output>.\n";
+     std::exit(EXIT_FAILURE);
+ }
+ 
+@@ -611,6 +613,75 @@ OString computeRttiSymbol(std::vector<OUString> const& path, OUString const& id)
+     return buf.makeStringAndClear();
+ }
+ 
++// LO-OHOS 0049: For builds without dynamic loading, generate a table mapping the mangled
++// names of all UNO exception types to their real std::type_info objects. Parse the
++// <length><name> segments of the part of a mangled RTTI symbol like
++// "__ZTIN3com3sun4star3uno9ExceptionE" that follows the "__ZTI" prefix (i.e.,
++// "N3com3sun4star3uno9ExceptionE") into "com", "sun", "star", "uno", "Exception":
++std::vector<std::string> parseRttiSymbolSegments(std::string const & symbol)
++{
++    std::vector<std::string> segments;
++    std::size_t i = 0;
++    bool const nested = !symbol.empty() && symbol[0] == 'N';
++    if (nested)
++    {
++        ++i;
++    }
++    for (;;)
++    {
++        if (i == symbol.length())
++        {
++            break;
++        }
++        if (nested && symbol[i] == 'E')
++        {
++            ++i;
++            assert(i == symbol.length());
++            break;
++        }
++        assert(symbol[i] >= '0' && symbol[i] <= '9');
++        std::size_t n = 0;
++        while (i < symbol.length() && symbol[i] >= '0' && symbol[i] <= '9')
++        {
++            n = 10 * n + static_cast<std::size_t>(symbol[i] - '0');
++            ++i;
++        }
++        assert(n != 0 && i + n <= symbol.length());
++        segments.push_back(symbol.substr(i, n));
++        i += n;
++    }
++    assert(!segments.empty());
++    return segments;
++}
++
++std::string toCxxName(std::vector<std::string> const & segments)
++{
++    std::string name("::");
++    for (std::size_t i = 0; i != segments.size(); ++i)
++    {
++        if (i != 0)
++        {
++            name += "::";
++        }
++        name += segments[i];
++    }
++    return name;
++}
++
++std::string toIncludeName(std::vector<std::string> const & segments)
++{
++    std::string name;
++    for (std::size_t i = 0; i != segments.size(); ++i)
++    {
++        if (i != 0)
++        {
++            name += "/";
++        }
++        name += segments[i];
++    }
++    return name + ".hpp";
++}
++
+ void scan(rtl::Reference<TypeManager> const& manager,
+           rtl::Reference<unoidl::MapCursor> const& cursor, std::vector<OUString>& path,
+           std::set<OString>& callSignatures, std::set<OString>& slotSignatures,
+@@ -667,15 +738,16 @@ SAL_IMPLEMENT_MAIN()
+     try
+     {
+         auto const args = rtl_getAppCommandArgCount();
+-        if (args < 3)
++        if (args < 4)
+         {
+             badUsage();
+         }
+         auto const cppPathname = getPathnameArgument(0);
+         auto const asmPathname = getPathnameArgument(1);
+         auto const expPathname = getPathnameArgument(2);
++        auto const rttiTablePathname = getPathnameArgument(3);
+         rtl::Reference<TypeManager> mgr(new TypeManager);
+-        for (sal_uInt32 i = 3; i != args; ++i)
++        for (sal_uInt32 i = 4; i != args; ++i)
+         {
+             auto const & [ uri, primary ] = parseRegistryArgument(i);
+             try
+@@ -1025,6 +1097,71 @@ SAL_IMPLEMENT_MAIN()
+             std::cerr << "Failed to write \"" << expPathname << "\"\n";
+             std::exit(EXIT_FAILURE);
+         }
++        std::ofstream rttiTableOut(
++            rttiTablePathname, std::ios_base::out | std::ios_base::trunc);
++        if (!rttiTableOut)
++        {
++            std::cerr << "Cannot open \"" << rttiTablePathname << "\" for writing\n";
++            std::exit(EXIT_FAILURE);
++        }
++        rttiTableOut << "// Generated by wasmbridgegen; do not edit.\n"
++                        "// " << rttis.size() << " UNO exception types\n"
++                        "#include <sal/config.h>\n"
++                        "\n"
++                        "#include <cstring>\n"
++                        "#include <typeinfo>\n"
++                        "\n";
++        {
++            std::set<std::string> includes;
++            for (auto const& rtti : rttis)
++            {
++                includes.insert(toIncludeName(parseRttiSymbolSegments(
++                    std::string(rtti.getStr() + std::strlen("__ZTI")))));
++            }
++            for (auto const& include : includes)
++            {
++                rttiTableOut << "#include \"" << include << "\"\n";
++            }
++        }
++        rttiTableOut << "\n"
++                        "namespace {\n"
++                        "struct RttiTableEntry\n"
++                        "{\n"
++                        "    char const * mangledName;\n"
++                        "    std::type_info const * typeInfo;\n"
++                        "};\n"
++                        "RttiTableEntry const rttiTable[] = {\n";
++        for (auto const& rtti : rttis)
++        {
++            std::string const mangled(rtti.getStr() + std::strlen("__ZTI"));
++            rttiTableOut << "    { \"" << mangled << "\", &typeid("
++                         << toCxxName(parseRttiSymbolSegments(mangled))
++                         << ") },\n";
++        }
++        rttiTableOut << "};\n"
++                        "} // namespace\n"
++                        "\n"
++                        "namespace bridges::cpp_uno::shared::rtti_table {\n"
++                        "\n"
++                        "std::type_info const * lookup(char const * unoMangledName)\n"
++                        "{\n"
++                        "    for (auto const & entry : rttiTable)\n"
++                        "    {\n"
++                        "        if (std::strcmp(entry.mangledName, unoMangledName) == 0)\n"
++                        "        {\n"
++                        "            return entry.typeInfo;\n"
++                        "        }\n"
++                        "    }\n"
++                        "    return nullptr;\n"
++                        "}\n"
++                        "\n"
++                        "}\n";
++        rttiTableOut.close();
++        if (!rttiTableOut)
++        {
++            std::cerr << "Failed to write \"" << rttiTablePathname << "\"\n";
++            std::exit(EXIT_FAILURE);
++        }
+         return EXIT_SUCCESS;
+     }
+     catch (unoidl::FileFormatException const& e)

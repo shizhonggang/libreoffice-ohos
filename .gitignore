@@ -1,0 +1,104 @@
+# ===========================================================================
+#  libreoffice-ohos — repository hygiene
+#
+#  This repository carries the *recipe*: build scripts, the patch series,
+#  wrapper toolchain, packaging/verification scripts, documentation and small
+#  text evidence.  Prebuilt binaries, packaged trees, downloaded fonts and
+#  per-machine evidence dumps are deliberately NOT tracked: a full source
+#  checkout stays in the low tens of MB instead of several GB.
+#
+#  Release artefacts (the ~216 MB static ELF and its .tar.xz) belong on the
+#  GitHub "Releases" page, never in git history.  See PRE-PUBLISH.md.
+# ===========================================================================
+
+# --- packaged / generated LibreOffice trees (hundreds of MB each) ---------
+packaging/dist-*/
+packaging/rehearsal-*/
+crash-instrument/package/
+crash-diagnosis/runtime.*/
+acceptance/*/bin/
+acceptance/*/package/
+# stray directory accidentally created with a CR in its name
+acceptance?un=*/
+
+# --- downloaded / prepared fonts (not redistributed, see NOTICE) ---------
+fonts-dl/
+fonts-ready/
+
+# --- ELF / object / archive artefacts ------------------------------------
+*.signed
+*.unsigned
+*.elf
+*.so
+*.so.*
+*.a
+*.o
+*.dylib
+*.dll
+*.exe
+*.bin
+*.wasm
+*.rdb
+*.pyc
+*.pyo
+*.class
+*.jar
+*.whl
+*.deb
+*.rpm
+*.tar
+*.tar.gz
+*.tar.xz
+*.tgz
+*.zip
+*.7z
+*.gz
+*.xz
+*.otf
+*.ttf
+*.ttc
+*.woff
+*.woff2
+
+# --- per-run output of acceptance / render jobs --------------------------
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+
+# --- local verification binaries (their REPORT.md/sources are tracked) ---
+codesign-verify/*
+!codesign-verify/REPORT.md
+!codesign-verify/probe2.mjs
+!codesign-verify/m.c
+!codesign-verify/foo.c
+kit-protocol/stub/*/bin/
+
+# --- temporary / backup files --------------------------------------------
+# NOTE: build-recipe/patches/*.patch and patches/*.patch are the recipe
+# itself and must stay tracked; only .bak/.orig/.diff throw-aways go here.
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.diff
+release.bak-*/
+*~
+*.swp
+
+# --- large single-run logs kept on the build machine only ----------------
+crash-diagnosis-team/hilog-buffer.log
+diagnose-new/*.gdb.log
+diagnose-new/*-disassembly.log
+rtti-impl/lpsolve-job.log
+
+# --- OS / tooling noise ---------------------------------------------------
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+.venv/
+venv/
+.pytest_cache/

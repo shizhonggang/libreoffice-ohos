@@ -1,0 +1,16 @@
+d22398b21a1eae1ee53b5a2ebcbf03cb3c006d30f0787d6e97e6f5a09c2cb767  ./ARTIFACTS.md
+72a680556448c260de91372b81e5547f6362846947f2ebd403c0df1314e14678  ./configure/10-configure.sh
+339d3d2e5341d8eeb22a12c48d8328b7d59650e25e630be1e94ab1ecb0619285  ./configure/20-build.sh
+683e92313efb0256fbd8e9e314756126a3b5dddf53d6be083adb62f6ceacf4c6  ./MANIFEST.sha256
+c91bd661a08c2fb2fa9a6bbd63975c64e4bca824f18d74d03152447940a45d69  ./packages-skeleton/package.json
+21cfba05e2a496ecd38a5866bbec2317a56a5310fcf9ed5143ceb4c3aa12a5aa  ./packages-skeleton/prebuilds.json
+79d71d6aecd8f625df6356f9ed3846a9dae514b6ee6d8e93e1f46e77053a2eef  ./patches/0001-ohos-step2-core-local-edits.patch
+9a283b75207a16352d756ed5a59db52ba100c72e67b9fa2731f6618c07e1918c  ./patches/0002-ohos-step2-kit-recipe.patch
+da8a134d2fb93c5f2aa9b6b7712c090917fbe2d459b52980ecd292a8f42e632c  ./patches/0016-musl-no-nl-paper.patch
+9abc48229837426a3d3469fe1f4cd70ecca3a3b517085252224ef51a32f60fa5  ./patches/0038-flushcode-no-dlsym-null.patch
+328dafc26ac64e47550813ce10e10e5559ed07d05d85a623e39ef8e4f1f5d3a9  ./patches/0046-disable-use-double-mmap.patch
+20adc69e3bddfb9715f1b64f2e6f6ce3bcffc172afbce6f6c48eeff6a8c7c925  ./prereqs/install-prereqs.sh
+e0e427fde8fbd0d96b3a46c28966dffe6feb6a5359169bf1029d81bd6541277d  ./README.md
+dc05c2f8afbaa50d9e6b44e9d42170a95640821484ab67b7cd2c98b98885aca9  ./wrappers/strip
+2426cbbcecf9651ed9ced340874f61b6a2d87fbcde065c454e48b04230173331  ./wrappers/zig-cc
+09fe798e11aef5c71a9333893eeacd8aca6e5b7490939425f03eb94cfb5c8559  ./wrappers/zig-cxx

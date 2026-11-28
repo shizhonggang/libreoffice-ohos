@@ -1,0 +1,348 @@
+diff --git a/desktop/source/lib/init.cxx b/desktop/source/lib/init.cxx
+index a605030eb..4daf36702 100644
+--- a/desktop/source/lib/init.cxx
++++ b/desktop/source/lib/init.cxx
+@@ -14,6 +14,7 @@
+ #include <svx/svdpagv.hxx>
+ #include <config_buildconfig.h>
+ #include <config_cairo_rgba.h>
++#include <config_crypto.h>
+ #include <config_features.h>
+ #include <config_vclplug.h>
+ #include <editeng/unolingu.hxx>
+@@ -53,9 +54,13 @@
+ #endif
+ 
+ #include <algorithm>
++#include <cmath>
++#include <cstring>
++#include <limits>
+ #include <memory>
+ #include <iostream>
+ #include <string_view>
++#include <vector>
+ 
+ #include <boost/property_tree/json_parser.hpp>
+ #include <boost/algorithm/string.hpp>
+@@ -69,6 +74,9 @@
+ #include <vcl/errinf.hxx>
+ #include <vcl/idletask.hxx>
+ #include <vcl/lok.hxx>
++#include <basegfx/vector/b2dsize.hxx>
++#include <vcl/filter/PDFiumLibrary.hxx>
++#include <vcl/pdf/PDFBitmapType.hxx>
+ #include <o3tl/any.hxx>
+ #include <o3tl/unit_conversion.hxx>
+ #include <o3tl/string_view.hxx>
+@@ -98,6 +106,7 @@
+ 
+ #include <com/sun/star/connection/XConnection.hpp>
+ #include <com/sun/star/document/MacroExecMode.hpp>
++#include <com/sun/star/document/UpdateDocMode.hpp>
+ #include <com/sun/star/beans/XPropertySet.hpp>
+ #include <com/sun/star/container/XNameAccess.hpp>
+ #include <com/sun/star/document/XTypeDetection.hpp>
+@@ -106,6 +115,7 @@
+ #include <com/sun/star/frame/DispatchResultState.hpp>
+ #include <com/sun/star/frame/XDispatchProvider.hpp>
+ #include <com/sun/star/frame/XDispatchResultListener.hpp>
++#include <com/sun/star/sheet/XCalculatable.hpp>
+ #include <com/sun/star/frame/XSynchronousDispatch.hpp>
+ #include <com/sun/star/frame/XStorable.hpp>
+ #include <com/sun/star/lang/Locale.hpp>
+@@ -146,7 +156,9 @@
+ #include <com/sun/star/view/XSelectionSupplier.hpp>
+ 
+ #include <editeng/flstitem.hxx>
+-#ifdef IOS
++#if defined IOS || defined MACOSX || defined _WIN32 || defined(__linux__)
++// LO-OHOS (step3): the unipoll LOK path on Linux also needs the SfxApplication
++// declaration (see the SfxApplication::GetOrCreate() call in the unipoll branch).
+ #include <sfx2/app.hxx>
+ #endif
+ #include <sfx2/objsh.hxx>
+@@ -187,7 +199,7 @@
+ #include <vcl/ImageTree.hxx>
+ #include <vcl/ITiledRenderable.hxx>
+ #include <vcl/dialoghelper.hxx>
+-#if defined(_WIN32) && !USE_HEADLESS_CODE
++#if defined(MACOSX) || (defined(_WIN32) && !USE_HEADLESS_CODE)
+ #include <vcl/BitmapTools.hxx>
+ #endif
+ #include <unicode/uchar.h>
+@@ -1215,6 +1227,7 @@ static void doc_setGraphicSelection (LibreOfficeKitDocument* pThis,
+                                   int nX,
+                                   int nY);
+ static void doc_resetSelection (LibreOfficeKitDocument* pThis);
++static int doc_calculateAll(LibreOfficeKitDocument* pThis);
+ static char* doc_getCommandValues(LibreOfficeKitDocument* pThis, const char* pCommand);
+ static void doc_setClientZoom(LibreOfficeKitDocument* pThis,
+                                     int nTilePixelWidth,
+@@ -1535,6 +1548,7 @@ LibLODocument_Impl::LibLODocument_Impl(uno::Reference <css::lang::XComponent> xC
+         m_pDocumentClass->renderNextSlideLayer = doc_renderNextSlideLayer;
+         m_pDocumentClass->setViewOption = doc_setViewOption;
+         m_pDocumentClass->setColorPreviewState = doc_setColorPreviewState;
++        m_pDocumentClass->calculateAll = doc_calculateAll;
+ 
+         gDocumentClass = m_pDocumentClass;
+     }
+@@ -2947,16 +2961,11 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
+             comphelper::makePropertyValue(u"FilterOptions"_ustr, aOptions),
+             comphelper::makePropertyValue(u"InteractionHandler"_ustr, uno::Reference<task::XInteractionHandler2>(pInteraction)),
+             comphelper::makePropertyValue(u"MacroExecutionMode"_ustr, nMacroExecMode),
++            comphelper::makePropertyValue(u"UpdateDocMode"_ustr, sal_Int16(document::UpdateDocMode::NO_UPDATE)),
+             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
+             comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty())
+         };
+ 
+-        /* TODO
+-        sal_Int16 nUpdateDoc = document::UpdateDocMode::ACCORDING_TO_CONFIG;
+-        aFilterOptions[3].Name = "UpdateDocMode";
+-        aFilterOptions[3].Value <<= nUpdateDoc;
+-        */
+-
+         OutputDevice::StartTrackingFontMappingUse();
+ 
+         if (const char* pExemptVerifyHost = ::getenv("LOK_EXEMPT_VERIFY_HOST"))
+@@ -3925,7 +3934,7 @@ static void doc_iniUnoCommands ()
+         return;
+     }
+ 
+-#if !defined IOS && !defined ANDROID && !defined __EMSCRIPTEN__
++#if USE_CRYPTO_ANY && !defined IOS && !defined ANDROID && !defined __EMSCRIPTEN__
+     uno::Reference<xml::crypto::XSEInitializer> xSEInitializer = xml::crypto::SEInitializer::create(xContext);
+     if (!xSEInitializer.is())
+     {
+@@ -4285,9 +4294,13 @@ static void doc_paintTile(LibreOfficeKitDocument* pThis,
+     // Set background to transparent by default.
+     pDevice->SetBackground(Wallpaper(COL_TRANSPARENT));
+ 
++#if defined(MACOSX) || (defined(_WIN32) && !USE_HEADLESS_CODE)
++    pDevice->SetOutputSizePixel(Size(nCanvasWidth, nCanvasHeight));
++#else
+     pDevice->SetOutputSizePixelScaleOffsetAndLOKBuffer(
+                 Size(nCanvasWidth, nCanvasHeight), 1.0, Point(),
+                 pBuffer);
++#endif
+ 
+     pDoc->paintTile(*pDevice, nCanvasWidth, nCanvasHeight,
+                     nTilePosX, nTilePosY, nTileWidth, nTileHeight);
+@@ -4304,8 +4317,8 @@ static void doc_paintTile(LibreOfficeKitDocument* pThis,
+         pDevice->DrawRect(aRect);
+     }
+ 
+-#if defined(_WIN32) && !USE_HEADLESS_CODE
+-    // pBuffer was not used there
++#if defined(MACOSX) || (defined(_WIN32) && !USE_HEADLESS_CODE)
++    // These devices paint into their own surfaces; LOK receives a BGRA copy.
+     pDevice->EnableMapMode(false);
+     Bitmap aBmp(pDevice->GetBitmap({ 0, 0 }, { nCanvasWidth, nCanvasHeight }));
+     vcl::bitmap::fillWithData(pBuffer, aBmp);
+@@ -5294,6 +5307,25 @@ static bool isCommandAllowed(std::u16string_view command)
+     return std::find(std::begin(denyList), std::end(denyList), command) == std::end(denyList);
+ }
+ 
++// Calculation through the model does not require an interactive dispatcher or event loop.
++static int doc_calculateAll(LibreOfficeKitDocument* pThis)
++{
++    SolarMutexGuard aGuard;
++    SetLastExceptionMsg();
++    try
++    {
++        auto* pDocument = static_cast<LibLODocument_Impl*>(pThis);
++        uno::Reference<sheet::XCalculatable> xCalculatable(pDocument->mxComponent, uno::UNO_QUERY_THROW);
++        xCalculatable->calculateAll();
++        return 1;
++    }
++    catch (const uno::Exception& exception)
++    {
++        SetLastExceptionMsg("exception: " + exception.Message);
++    }
++    return 0;
++}
++
+ static void doc_postUnoCommand(LibreOfficeKitDocument* pThis, const char* pCommand, const char* pArguments, bool bNotifyWhenFinished)
+ {
+     comphelper::ProfileZone aZone("doc_postUnoCommand");
+@@ -8281,7 +8313,7 @@ static int lo_initialize(LibreOfficeKit* pThis, const char* pAppPath, const char
+             // CommandLineArgs):
+             desktop::Desktop::GetCommandLineArgs().setHeadless();
+ 
+-#ifdef IOS
++#if defined IOS || defined MACOSX || defined _WIN32
+             if (InitVCL())
+             {
+                 static bool bFirstTime = true;
+@@ -8384,7 +8416,15 @@ static int lo_initialize(LibreOfficeKit* pThis, const char* pAppPath, const char
+                 SAL_INFO("lok", "RequestHandler ready -- continuing");
+             }
+             else
++            {
+                 InitVCL();
++                // LO-OHOS (step3): the unipoll LOK path skips soffice_main(), which is the
++                // normal creator of the SfxApplication singleton. DOCX import dereferences
++                // SfxGetpApp()->GetFilterMatcher() unconditionally, so create the singleton
++                // here just like the iOS/macOS/Windows block above already does; otherwise
++                // the first document load crashes on a NULL SfxApplication.
++                SfxApplication::GetOrCreate();
++            }
+         }
+ 
+         if (eStage != SECOND_INIT)
+@@ -8426,6 +8466,156 @@ static int lo_initialize(LibreOfficeKit* pThis, const char* pAppPath, const char
+     return bInitialized;
+ }
+ 
++namespace
++{
++struct DshNativePdfDocument
++{
++    std::vector<unsigned char> bytes;
++    std::shared_ptr<vcl::pdf::PDFium> library;
++    std::unique_ptr<vcl::pdf::PDFiumDocument> document;
++};
++
++int dshCheckedTwips(double points)
++{
++    const double twips = std::round(points * 20.0);
++    if (!std::isfinite(twips) || twips < 1 || twips > std::numeric_limits<int>::max())
++        throw std::runtime_error("PDF page dimensions exceed the supported coordinate range");
++    return static_cast<int>(twips);
++}
++}
++
++extern "C" SAL_DLLPUBLIC_EXPORT void* dsh_native_pdf_open(const unsigned char* bytes, int length,
++                                                           const char* password) noexcept
++{
++    try
++    {
++        if (!bytes || length < 5 || std::memcmp(bytes, "%PDF-", 5) != 0)
++            return nullptr;
++        auto pdf = std::make_unique<DshNativePdfDocument>();
++        pdf->bytes.assign(bytes, bytes + length);
++        pdf->library = vcl::pdf::PDFiumLibrary::get();
++        if (!pdf->library)
++            return nullptr;
++        pdf->document = pdf->library->openDocument(pdf->bytes.data(), length,
++                                                   OString(password ? password : ""));
++        return pdf->document ? pdf.release() : nullptr;
++    }
++    catch (...)
++    {
++        return nullptr;
++    }
++}
++
++extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_page_count(void* handle) noexcept
++{
++    try
++    {
++        auto* pdf = static_cast<DshNativePdfDocument*>(handle);
++        return pdf && pdf->document ? pdf->document->getPageCount() : -1;
++    }
++    catch (...)
++    {
++        return -1;
++    }
++}
++
++extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_page_size(void* handle, int page, int* width,
++                                                              int* height) noexcept
++{
++    try
++    {
++        auto* pdf = static_cast<DshNativePdfDocument*>(handle);
++        if (!pdf || !pdf->document || !width || !height || page < 0
++            || page >= pdf->document->getPageCount())
++            return 0;
++        const auto size = pdf->document->getPageSize(page);
++        *width = dshCheckedTwips(size.getWidth());
++        *height = dshCheckedTwips(size.getHeight());
++        return 1;
++    }
++    catch (...)
++    {
++        return 0;
++    }
++}
++
++extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_paint(void* handle, unsigned char* buffer,
++                                                         int page, int canvasWidth,
++                                                         int canvasHeight, int x, int y,
++                                                         int width, int height) noexcept
++{
++    try
++    {
++        auto* pdf = static_cast<DshNativePdfDocument*>(handle);
++        if (!pdf || !pdf->document || !buffer || page < 0
++            || page >= pdf->document->getPageCount() || canvasWidth < 1 || canvasHeight < 1
++            || static_cast<long long>(canvasWidth) * canvasHeight > 16 * 1024 * 1024
++            || x < 0 || y < 0 || width < 1 || height < 1)
++            return 0;
++        const auto pageSize = pdf->document->getPageSize(page);
++        const int pageWidth = dshCheckedTwips(pageSize.getWidth());
++        const int pageHeight = dshCheckedTwips(pageSize.getHeight());
++        if (static_cast<long long>(x) + width > pageWidth
++            || static_cast<long long>(y) + height > pageHeight)
++            return 0;
++        const double scaleX = static_cast<double>(canvasWidth) / width;
++        const double scaleY = static_cast<double>(canvasHeight) / height;
++        const double fullWidth = std::round(pageWidth * scaleX);
++        const double fullHeight = std::round(pageHeight * scaleY);
++        if (fullWidth > std::numeric_limits<int>::max()
++            || fullHeight > std::numeric_limits<int>::max())
++            return 0;
++        auto loadedPage = pdf->document->openPage(page);
++        if (!loadedPage)
++            return 0;
++        int actualWidth = canvasWidth;
++        int actualHeight = canvasHeight;
++        auto bitmap = pdf->library->createBitmap(actualWidth, actualHeight, 1);
++        if (!bitmap || actualWidth != canvasWidth || actualHeight != canvasHeight
++            || bitmap->getFormat() != vcl::pdf::PDFBitmapType::BGRA)
++            return 0;
++        bitmap->fillRect(0, 0, canvasWidth, canvasHeight, 0xffffffff);
++        bitmap->renderPageBitmap(pdf->document.get(), loadedPage.get(),
++            -static_cast<int>(std::round(x * scaleX)),
++            -static_cast<int>(std::round(y * scaleY)),
++            static_cast<int>(fullWidth), static_cast<int>(fullHeight));
++        const auto* pixels = bitmap->getBuffer();
++        const int stride = bitmap->getStride();
++        if (!pixels || stride < canvasWidth * 4)
++            return 0;
++        for (int row = 0; row < canvasHeight; ++row)
++        {
++            for (int column = 0; column < canvasWidth; ++column)
++            {
++                const auto* source = pixels + row * stride + column * 4;
++                auto* target = buffer + (row * canvasWidth + column) * 4;
++                target[0] = source[2];
++                target[1] = source[1];
++                target[2] = source[0];
++                target[3] = 255;
++            }
++        }
++        return 1;
++    }
++    catch (...)
++    {
++        return 0;
++    }
++}
++
++extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_destroy(void* handle) noexcept
++{
++    try
++    {
++        delete static_cast<DshNativePdfDocument*>(handle);
++        return 1;
++    }
++    catch (...)
++    {
++        return 0;
++    }
++}
++
+ SAL_JNI_EXPORT
+ LibreOfficeKit *libreofficekit_hook_2(const char* install_path, const char* user_profile_url)
+ {

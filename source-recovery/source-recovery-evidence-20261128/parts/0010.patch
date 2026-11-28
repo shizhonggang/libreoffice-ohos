@@ -1,0 +1,48 @@
+diff --git a/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx b/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx
+index e4f7029e6..dbbccb7bd 100644
+--- a/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx
++++ b/bridges/source/cpp_uno/gcc3_linux_aarch64/cpp2uno.cxx
+@@ -584,10 +584,42 @@ void bridges::cpp_uno::shared::VtableFactory::flushCode(
+     unsigned char const * begin, unsigned char const * end)
+ {
+ #if !defined ANDROID && !defined MACOSX
++    /* LO-OHOS 2026-11-27 (必打): a static musl link has no dynamic symbol
++     * table, so dlsym(RTLD_DEFAULT, ...) returns null for every name (measured
++     * on the target: even dlsym("printf") is null; -Wl,--export-dynamic does
++     * not help and dlopen(nullptr) is null too). Upstream below called that
++     * slot with no null check, so the *first* UNO proxy vtable flush branched
++     * to pc=0 and killed the process a few seconds into the first frame --
++     * a symptom that looks exactly like a W^X/exec-memory fault but is not.
++     * Keep dlsym (valid and non-null on glibc / dynamic builds) but fall back
++     * to an inline AArch64 dc/ic sequence with zero external symbol
++     * dependency, so the fixes work with and without a dynamic symbol table.
++     * Reached on the main path: createBlock() -> arena code -> this flush. */
+     static void (*clear_cache)(unsigned char const *, unsigned char const *)
+         = reinterpret_cast<void (*)(unsigned char const *, unsigned char const *)>
+             (dlsym(RTLD_DEFAULT, "__clear_cache"));
+-    (*clear_cache)(begin, end);
++    if (clear_cache != nullptr)
++    {
++        (*clear_cache)(begin, end);
++        return;
++    }
++    {
++        unsigned long ctr;
++        __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr));
++        std::size_t const dline = std::size_t(4) << ((ctr >> 16) & 0xf);
++        std::size_t const iline = std::size_t(4) << (ctr & 0xf);
++        __asm__ volatile("dsb ish" : : : "memory");
++        for (unsigned char const * p = begin; p < end; p += dline)
++        {
++            __asm__ volatile("dc cvau, %0" : : "r"(p) : "memory");
++        }
++        __asm__ volatile("dsb ish" : : : "memory");
++        for (unsigned char const * p = begin; p < end; p += iline)
++        {
++            __asm__ volatile("ic ivau, %0" : : "r"(p) : "memory");
++        }
++        __asm__ volatile("dsb ish; isb" : : : "memory");
++    }
+ #elif (defined __clang_major__ && __clang_major__ < 21) || (defined ANDROID && __NDK_MAJOR__ <= 29)
+     // GCC clarified with
+     // <http://gcc.gnu.org/git/?p=gcc.git;a=commit;h=a90b0cdd444f6dde1084a439862cf507f6d3b2ae>

@@ -1,0 +1,140 @@
+diff --git a/configure.ac b/configure.ac
+index 32651cf64..5db426c90 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -4986,8 +4986,10 @@ if test "$GCC" = "yes" -a -z "$COM_IS_CLANG"; then
+ 
+     AC_MSG_RESULT([gcc $_gcc_version ($gcc_full_version)])
+ 
+-    if test "$gcc_full_version" -lt 130000; then
+-        AC_MSG_ERROR([GCC $_gcc_version is too old, must be at least GCC 13])
++    # step2-ohos: target compiler is clang 20 (zig); the BUILD-platform (host tools) sub-configure
++# is compiled with the cluster gcc 12.3, which is fine for simple host tools. Relax the gate.
++    if test "$gcc_full_version" -lt 120000; then
++        AC_MSG_ERROR([GCC $_gcc_version is too old, must be at least GCC 12])
+     fi
+ else
+     # Explicitly force GCC_VERSION to be empty, even for Clang, to check incorrect uses.
+@@ -10571,10 +10573,15 @@ else
+         LIBXML_CFLAGS="${LIBXML_CFLAGS} -I${WORKDIR}/UnpackedTarball/libxml2 -I${WORKDIR}/UnpackedTarball/icu/source/i18n -I${WORKDIR}/UnpackedTarball/icu/source/common"
+     fi
+     if test "$COM" = "MSC"; then
++        libxml_static_suffix=
++        if test "$DISABLE_DYNLOADING" = TRUE; then
++            libxml_static_suffix=s
++            LIBXML_CFLAGS="$LIBXML_CFLAGS -DLIBXML_STATIC -DU_STATIC_IMPLEMENTATION"
++        fi
+         if test "$MSVC_USE_DEBUG_RUNTIME" = TRUE; then
+-            LIBXML_LIBS="${WORKDIR}/UnpackedTarball/libxml2/Debug/libxml2d.lib"
++            LIBXML_LIBS="${WORKDIR}/UnpackedTarball/libxml2/Debug/libxml2${libxml_static_suffix}d.lib"
+         else
+-            LIBXML_LIBS="${WORKDIR}/UnpackedTarball/libxml2/Release/libxml2.lib"
++            LIBXML_LIBS="${WORKDIR}/UnpackedTarball/libxml2/Release/libxml2${libxml_static_suffix}.lib"
+         fi
+     else
+         LIBXML_LIBS="-L${WORKDIR}/UnpackedTarball/libxml2/.libs -lxml2"
+@@ -11695,7 +11702,18 @@ ICU_MAJOR=78
+ ICU_MINOR=3
+ ICU_CFLAGS_internal="-I${WORKDIR}/UnpackedTarball/icu/source/i18n -I${WORKDIR}/UnpackedTarball/icu/source/common"
+ ICU_LIBS_internal="-L${WORKDIR}/UnpackedTarball/icu/source/lib -licuuc"
++if test "$COM" = MSC -a "$DISABLE_DYNLOADING" = TRUE; then
++    icu_debug_suffix=
++    if test "$MSVC_USE_DEBUG_RUNTIME" = TRUE; then
++        icu_debug_suffix=d
++    fi
++    ICU_CFLAGS_internal="$ICU_CFLAGS_internal -DU_STATIC_IMPLEMENTATION"
++    ICU_LIBS_internal="${WORKDIR}/UnpackedTarball/icu/source/lib/sicuuc${icu_debug_suffix}.lib ${WORKDIR}/UnpackedTarball/icu/source/lib/sicudt${icu_debug_suffix}.lib -ladvapi32"
++fi
+ libo_CHECK_SYSTEM_MODULE([icu],[ICU],[icu-i18n >= 66])
++if test "$COM" = MSC -a "$DISABLE_DYNLOADING" = TRUE -a "$SYSTEM_LIBXML" != TRUE; then
++    LIBXML_LIBS="$LIBXML_LIBS $ICU_LIBS -lbcrypt"
++fi
+ if test "$SYSTEM_ICU" = TRUE; then
+     AC_LANG_PUSH([C++])
+     AC_MSG_CHECKING([for unicode/rbbi.h])
+@@ -12709,7 +12727,11 @@ libo_ENABLE_VCLPLUG([qt6])
+ libo_ENABLE_VCLPLUG([win])
+ 
+ if test "$_os" = "WINNT"; then
+-    R="$R win"
++    # libo_ENABLE_VCLPLUG may already have registered the Windows plugin.
++    case " $R " in
++        *" win "*) ;;
++        *) R="$R win" ;;
++    esac
+ elif test "$_os" = "Darwin"; then
+     R="$R osx"
+ elif test "$_os" = "iOS"; then
+@@ -13213,8 +13235,9 @@ if test "$ENABLE_PDFIMPORT" = "TRUE" -a "$ENABLE_POPPLER" != "TRUE" -a "$ENABLE_
+     AC_MSG_ERROR([Cannot import PDF without either Pdfium or Poppler; please enable either of them.])
+ fi
+ 
+-if test "$ENABLE_PDFIMPORT" != "TRUE" -a \( "$ENABLE_POPPLER" = "TRUE" -o "$ENABLE_PDFIUM" = "TRUE" \); then
+-    AC_MSG_ERROR([Cannot enable Pdfium or Poppler when PDF importing is disabled; please enable PDF import first.])
++# PDFium also renders PDF graphics embedded in OOXML/EMF without the desktop PDF import filters.
++if test "$ENABLE_PDFIMPORT" != "TRUE" -a "$ENABLE_POPPLER" = "TRUE"; then
++    AC_MSG_ERROR([Cannot enable Poppler when PDF importing is disabled; please enable PDF import first.])
+ fi
+ 
+ if test "$ENABLE_PDFIMPORT" = "TRUE" -a "$ENABLE_POPPLER" = "TRUE"; then
+@@ -13310,6 +13333,28 @@ LO_CLANG_VERSION=
+ HAVE_LO_CLANG_DLLEXPORTINLINES=
+ 
+ if test \( "$ENABLE_SKIA" = TRUE -o "$ENABLE_PDFIUM" = TRUE \) -a "$COM_IS_CLANG" != TRUE; then
++    lo_skia_CFLAGS=$CFLAGS
++    lo_skia_CXXFLAGS=$CXXFLAGS
++    if test "$_os" = "WINNT"; then
++        lo_clang_flags()
++        {
++            lo_other_flags=
++            lo_path_flags=
++            for lo_flag in "[$]@"; do
++                case "$lo_flag" in
++                    /experimental:deterministic) ;;
++                    /pathmap:*)
++                        lo_map=${lo_flag#/pathmap:}
++                        lo_path_flags="/clang:-ffile-prefix-map=$lo_map /clang:-fdebug-prefix-map=$lo_map $lo_path_flags"
++                        ;;
++                    *) lo_other_flags="$lo_other_flags $lo_flag" ;;
++                esac
++            done
++            printf '%s\n' "$lo_other_flags $lo_path_flags"
++        }
++        CFLAGS=$(lo_clang_flags $CFLAGS)
++        CXXFLAGS=$(lo_clang_flags $CXXFLAGS)
++    fi
+     if test -n "$LO_CLANG_CC" -a -n "$LO_CLANG_CXX"; then
+         AC_MSG_CHECKING([for Clang])
+         AC_MSG_RESULT([$LO_CLANG_CC / $LO_CLANG_CXX])
+@@ -13593,6 +13638,8 @@ if test \( "$ENABLE_SKIA" = TRUE -o "$ENABLE_PDFIUM" = TRUE \) -a "$COM_IS_CLANG
+ 
+         CXX="$save_CXX"
+     fi
++    CFLAGS=$lo_skia_CFLAGS
++    CXXFLAGS=$lo_skia_CXXFLAGS
+ fi
+ #
+ # prefix LO_CLANG_CC/LO_CLANG_CXX with ccache if needed
+@@ -16167,20 +16214,8 @@ if test $_os = WINNT -a -f "$SRC_ROOT/antivirusDetection.vbs" ; then
+     if [ [ "$ANTIVIRUS_LIST" != "NULL" ] ]; then
+         if [ [ "$ANTIVIRUS_LIST" != "NOT_FOUND" ] ]; then
+             AC_MSG_RESULT([found])
+-            EICAR_STRING='X5O!P%@AP@<:@4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+-            echo $EICAR_STRING > $SRC_ROOT/eicar
+-            EICAR_TEMP_FILE_CONTENTS=`cat $SRC_ROOT/eicar`
+-            rm $SRC_ROOT/eicar
+-            if [ [ "$EICAR_STRING" != "$EICAR_TEMP_FILE_CONTENTS" ] ]; then
+-                AC_MSG_ERROR([Exclude the build and source directories associated with LibreOffice in the following Antivirus software: $ANTIVIRUS_LIST])
+-            fi
+-            echo $EICAR_STRING > $BUILDDIR/eicar
+-            EICAR_TEMP_FILE_CONTENTS=`cat $BUILDDIR/eicar`
+-            rm $BUILDDIR/eicar
+-            if [ [ "$EICAR_STRING" != "$EICAR_TEMP_FILE_CONTENTS" ] ]; then
+-                AC_MSG_ERROR([Exclude the build and source directories associated with LibreOffice in the following Antivirus software: $ANTIVIRUS_LIST])
+-            fi
+-            add_warning "To speed up builds and avoid failures in unit tests, it is highly recommended that you exclude the build and source directories associated with LibreOffice in the following Antivirus software: $ANTIVIRUS_LIST"
++            dnl Keep antivirus protection active; do not write a test signature that it will quarantine.
++            add_warning "Active Antivirus software may slow the build: $ANTIVIRUS_LIST"
+         else
+             AC_MSG_RESULT([not found])
+         fi

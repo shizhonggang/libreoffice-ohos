@@ -1,0 +1,19 @@
+diff --git a/xmlsecurity/Library_xsec_xmlsec.mk b/xmlsecurity/Library_xsec_xmlsec.mk
+index 4dc5b9dd2..2a4c8e381 100644
+--- a/xmlsecurity/Library_xsec_xmlsec.mk
++++ b/xmlsecurity/Library_xsec_xmlsec.mk
+@@ -90,11 +90,12 @@ ifeq ($(OS),WNT)
+ 
+ $(eval $(call gb_Library_add_defs,xsec_xmlsec,\
+ 	-DXMLSEC_CRYPTO_MSCRYPTO \
++	$(if $(DISABLE_DYNLOADING),-DXMLSEC_STATIC) \
+ ))
+ 
+ $(eval $(call gb_Library_add_libs,xsec_xmlsec,\
+-	$(gb_UnpackedTarball_workdir)/xmlsec/win32/binaries/libxmlsec-mscng.lib \
+-	$(gb_UnpackedTarball_workdir)/xmlsec/win32/binaries/libxmlsec.lib \
++	$(gb_UnpackedTarball_workdir)/xmlsec/win32/binaries/libxmlsec-mscng$(if $(DISABLE_DYNLOADING),_a).lib \
++	$(gb_UnpackedTarball_workdir)/xmlsec/win32/binaries/libxmlsec$(if $(DISABLE_DYNLOADING),_a).lib \
+ ))
+ 
+ $(eval $(call gb_Library_use_system_win32_libs,xsec_xmlsec,\

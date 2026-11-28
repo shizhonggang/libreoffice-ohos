@@ -1,0 +1,22 @@
+diff --git a/external/liblangtag/ExternalProject_liblangtag.mk b/external/liblangtag/ExternalProject_liblangtag.mk
+index 27d0a8bca..3f944b061 100644
+--- a/external/liblangtag/ExternalProject_liblangtag.mk
++++ b/external/liblangtag/ExternalProject_liblangtag.mk
+@@ -30,7 +30,7 @@ $(call gb_ExternalProject_get_state_target,liblangtag,build):
+ 		CFLAGS='$(CFLAGS) -pthread \
+ 			$(call gb_ExternalProject_get_build_flags,liblangtag)' \
+ 		$(gb_CONFIGURE_PLATFORMS) \
+-		$(if $(CROSS_COMPILING),$(if $(filter WNT,$(OS)),"lt_cv_c99_vsnprintf=yes" "ac_cv_va_copy=yes","ac_cv_va_copy=no")) \
++		$(if $(CROSS_COMPILING),"ac_cv_va_copy=C99" $(if $(filter WNT,$(OS)),"lt_cv_c99_vsnprintf=yes")) \
+ 		LIBXML2_CFLAGS="$(LIBXML_CFLAGS)" \
+ 		LIBXML2_LIBS="$(LIBXML_LIBS)" \
+ 		$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________URELIB) \
+@@ -39,7 +39,7 @@ $(call gb_ExternalProject_get_state_target,liblangtag,build):
+ 		&& $(if $(verbose),V=1) \
+ 		   $(MAKE) \
+                 LIBO_TUNNEL_LIBRARY_PATH='$(subst ','\'',$(subst $$,$$$$,$(call gb_Helper_extend_ld_path,$(gb_UnpackedTarball_workdir)/liblangtag/liblangtag/.libs)))' \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl URELIB \
+ 				$(EXTERNAL_WORKDIR)/liblangtag/.libs/liblangtag.1.dylib \
+ 		) \

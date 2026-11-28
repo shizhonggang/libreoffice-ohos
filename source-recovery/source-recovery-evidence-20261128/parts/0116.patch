@@ -1,0 +1,144 @@
+diff --git a/solenv/gbuild/platform/com_MSC_class.mk b/solenv/gbuild/platform/com_MSC_class.mk
+index 6e3a6da1a..391655b65 100644
+--- a/solenv/gbuild/platform/com_MSC_class.mk
++++ b/solenv/gbuild/platform/com_MSC_class.mk
+@@ -28,7 +28,7 @@ endef
+ define gb_CObject__compiler
+ 	VSLANG=1033 \
+ 	$(if $(filter YES,$(LIBRARY_X64)), $(CXX_X64_BINARY), \
+-		$(if $(filter YES,$(PE_X86)), $(CXX_X86_BINARY), \
++		$(if $(filter YES,$(PE_X86)), $(if $(filter TRUE,$(COM_IS_CLANG)),$(gb_CXX) --target=i686-pc-windows-msvc,$(CXX_X86_BINARY)), \
+ 			$(if $(filter %.c,$(2)), \
+ 				$(if $(3), $(3), $(gb_CC)), \
+ 				$(if $(filter -clr,$(1)), \
+@@ -57,7 +57,10 @@ gb_Helper_remove_overridden_flags = \
+ # When gb_LinkTarget_use_clang is used, filter out MSVC flags that Clang doesn't know.
+ # $(call gb_CObject__filter_out_clang_cflags,cflags)
+ define gb_CObject__filter_out_clang_cflags
+-    $(filter-out $(gb_FilterOutClangCFLAGS),$(1))
++    $(filter-out /experimental:deterministic /pathmap:% $(gb_FilterOutClangCFLAGS),$(1)) \
++    $(foreach prefix,$(sort $(foreach mapping,$(filter /pathmap:%,$(1)),$(word 1,$(subst =, ,$(mapping))))), \
++        $(patsubst /pathmap:%,/clang:-ffile-prefix-map=%,$(filter $(prefix)=%,$(1))) \
++        $(patsubst /pathmap:%,/clang:-fdebug-prefix-map=%,$(filter $(prefix)=%,$(1))))
+ endef
+ 
+ # $(call gb_CObject__command_pattern,object,flags,source,dep-file,compiler-plugins,compiler)
+@@ -236,8 +239,8 @@ gb_LinkTarget_get_linksearchpath_for_layer = \
+ 		-LIBPATH:$(WORKDIR)/LinkTarget/ExtensionLibrary, \
+ 		-LIBPATH:$(gb_Library_DLLDIR))
+ 
+-# avoid fatal error LNK1170 for Library_merged
+-define gb_LinkTarget_MergedResponseFile
++# link.exe limits every response-file line to 131070 characters.
++define gb_LinkTarget_ResponseFile
+ cat $${RESPONSEFILE} | sed 's/ /\n/g' | grep -v '^$$' > $${RESPONSEFILE}.1 && \
+ mv $${RESPONSEFILE}.1 $${RESPONSEFILE} &&
+ endef
+@@ -246,13 +249,17 @@ gb_MSC_SUBSYSTEM_VERSION=$(COMMA)$(if $(filter AARCH64,$(CPUNAME)),6.02,6.01)
+ 
+ # the sort on the libraries is used to filter out duplicates to keep commandline
+ # length in check - otherwise the dupes easily hit the limit when linking mergedlib
+-define gb_LinkTarget__command
++define gb_LinkTarget__command_dynamiclink
+ $(call gb_Output_announce,$(2),$(true),LNK,4)
+ 	$(call gb_Trace_StartRange,$(2),LNK)
+ $(call gb_Helper_abbreviate_dirs,\
+ 	rm -f $(1) && \
+ 	RESPONSEFILE=$(call gb_var2file,$(shell $(gb_MKTEMP)), \
+ 		$(foreach object,$(CXXOBJECTS),$(call gb_CxxObject_get_target,$(object))) \
++		$(if $(DISABLE_DYNLOADING), \
++			$(foreach lib,$(sort $(call gb_LinkTarget__filter_lo_libraries,$(LINKED_LIBS))),$(call gb_Library_get_target,$(lib))) \
++			$(foreach lib,$(sort $(LINKED_STATIC_LIBS)),$(call gb_StaticLibrary_get_filename,$(lib))) \
++			$(if $(filter-out StaticLibrary,$(TARGETTYPE)),$(sort $(patsubst $(gb_LinkTarget__syslib),%,$(T_LIBS))))) \
+ 		$(foreach object,$(GENCXXOBJECTS),$(call gb_GenCxxObject_get_target,$(object))) \
+ 		$(foreach object,$(COBJECTS),$(call gb_CObject_get_target,$(object))) \
+ 		$(foreach object,$(GENCOBJECTS),$(call gb_GenCObject_get_target,$(object))) \
+@@ -263,7 +270,7 @@ $(call gb_Helper_abbreviate_dirs,\
+ 		$(foreach object,$(GENNASMOBJECTS),$(call gb_GenNasmObject_get_target,$(object))) \
+ 		$(foreach extraobjectlist,$(EXTRAOBJECTLISTS),$(shell cat $(extraobjectlist))) \
+ 		$(PCHOBJS) $(NATIVERES)) && \
+-		$(if $(filter $(call gb_Library__get_workdir_linktargetname,merged),$(2)),$(call gb_LinkTarget_MergedResponseFile)) \
++		$(call gb_LinkTarget_ResponseFile) \
+ 	unset INCLUDE && \
+ 	$(gb_LINK) \
+ 		$(if $(filter Library CppunitTest,$(TARGETTYPE)),$(gb_Library_TARGETTYPEFLAGS)) \
+@@ -287,10 +294,10 @@ $(call gb_Helper_abbreviate_dirs,\
+ 		$(T_USE_LD) $(T_LDFLAGS) \
+ 		$(if $(filter Library CppunitTest Executable,$(TARGETTYPE)),/NATVIS:$(SRCDIR)/solenv/vs/LibreOffice.natvis) \
+ 		@$${RESPONSEFILE} \
+-		$(foreach lib,$(sort $(LINKED_LIBS)),$(call gb_Library_get_ilibfilename,$(lib))) \
+-		$(foreach lib,$(sort $(LINKED_STATIC_LIBS)),$(call gb_StaticLibrary_get_filename,$(lib))) \
++		$(if $(DISABLE_DYNLOADING),,$(foreach lib,$(sort $(LINKED_LIBS)),$(call gb_Library_get_ilibfilename,$(lib)))) \
++		$(if $(DISABLE_DYNLOADING),,$(foreach lib,$(sort $(LINKED_STATIC_LIBS)),$(call gb_StaticLibrary_get_filename,$(lib)))) \
+ 		$(if $(filter-out StaticLibrary,$(TARGETTYPE)),\
+-			$(sort $(T_LIBS)) user32.lib \
++			$(if $(DISABLE_DYNLOADING),,$(sort $(T_LIBS))) user32.lib \
+ 			-manifestfile:$(WORKDIR)/LinkTarget/$(2).manifest \
+ 			-pdb:$(call gb_LinkTarget__get_pdb_filename,$(WORKDIR)/LinkTarget/$(2))) \
+ 		$(if $(ILIBTARGET),-out:$(1) -implib:$(ILIBTARGET),-out:$(1)) \
+@@ -310,6 +317,29 @@ $(call gb_Helper_abbreviate_dirs,\
+ 	exit $$RC)
+ endef
+ 
++# A static Core library contains only its own objects. Transitive libraries are
++# collected by CustomTarget_components and resolved at the final executable link.
++define gb_LinkTarget__command_staticcore
++$(call gb_Output_announce,$(2),$(true),LNK,4)
++$(call gb_Helper_abbreviate_dirs,\
++    rm -f $(1) && \
++    RESPONSEFILE=$(call gb_var2file,$(shell $(gb_MKTEMP)), \
++        $(foreach object,$(CXXOBJECTS),$(call gb_CxxObject_get_target,$(object))) \
++        $(foreach object,$(GENCXXOBJECTS),$(call gb_GenCxxObject_get_target,$(object))) \
++        $(foreach object,$(COBJECTS),$(call gb_CObject_get_target,$(object))) \
++        $(foreach object,$(GENCOBJECTS),$(call gb_GenCObject_get_target,$(object))) \
++        $(foreach object,$(ASMOBJECTS),$(call gb_AsmObject_get_target,$(object))) \
++        $(foreach object,$(GENASMOBJECTS),$(call gb_GenAsmObject_get_target,$(object))) \
++        $(foreach object,$(GENNASMOBJECTS),$(call gb_GenNasmObject_get_target,$(object))) \
++        $(foreach extraobjectlist,$(EXTRAOBJECTLISTS),$(shell cat $(extraobjectlist)))) && \
++    $(gb_LINK) -lib -nologo -out:$(1) @$${RESPONSEFILE}; RC=$$?; rm -f $${RESPONSEFILE}; \
++    if test $$RC -eq 0; then touch $(WORKDIR)/LinkTarget/$(2).exports; fi; exit $$RC)
++endef
++
++define gb_LinkTarget__command
++$(if $(and $(DISABLE_DYNLOADING),$(filter Library,$(TARGETTYPE))),$(call gb_LinkTarget__command_staticcore,$(1),$(2)),$(call gb_LinkTarget__command_dynamiclink,$(1),$(2)))
++endef
++
+ define gb_MSVCRT_subst
+ $(if $(MSVC_USE_DEBUG_RUNTIME),$(subst msvcrt,msvcrtd,$(subst msvcprt,msvcprtd,$(subst libcmt,libcmtd,$(subst libvcruntime,libvcruntimed,$(subst libucrt,libucrtd,$(subst libcpmt,libcpmtd,$(subst msvcmrt,msvcmrtd,$(1)))))))),$(1))
+ endef
+@@ -324,7 +354,7 @@ endef
+ # Enable incremental only when debugging to speed up relinking.
+ gb_Windows_PE_TARGETTYPEFLAGS := \
+ 	-release \
+-	-opt:noref \
++	$(if $(DISABLE_DYNLOADING),-opt:ref -opt:icf,-opt:noref) \
+ 	$(if $(ENABLE_DEBUG),, -incremental:no) \
+ 	$(if $(filter NO,$(LIBRARY_X64)), -safeseh) \
+ 	-nxcompat \
+@@ -341,8 +371,10 @@ gb_Windows_PE_TARGETTYPEFLAGS_DEBUGINFO = -debug
+ endif
+ 
+ ifeq ($(ENABLE_LTO),TRUE)
++ifneq ($(COM_IS_CLANG),TRUE)
+ gb_Windows_PE_TARGETTYPEFLAGS += -LTCG
+ endif
++endif
+ 
+ # Library class
+ 
+@@ -401,6 +433,7 @@ $(call gb_Library_get_linktarget_target,$(1)) : NATIVERES :=
+ endef
+ 
+ define gb_Library_Library_platform
++ifeq ($(DISABLE_DYNLOADING),)
+ $(call gb_LinkTarget_set_ilibtarget,$(2),$(3))
+ 
+ $(call gb_LinkTarget_add_auxtargets,$(2),\
+@@ -412,6 +445,7 @@ $(call gb_LinkTarget_add_auxtargets,$(2),\
+ )
+ 
+ $(call gb_Library_add_default_nativeres,$(1),$(1)/default)
++endif
+ 
+ $(call gb_LinkTarget_get_target,$(2)) \
+ $(call gb_LinkTarget_get_headers_target,$(2)) : PDBFILE = $(call gb_LinkTarget_get_pdbfile_in,$(2))

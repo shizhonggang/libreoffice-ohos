@@ -1,0 +1,26 @@
+diff --git a/bridges/Library_cpp_uno.mk b/bridges/Library_cpp_uno.mk
+index 94f17f014..be384d328 100644
+--- a/bridges/Library_cpp_uno.mk
++++ b/bridges/Library_cpp_uno.mk
+@@ -28,6 +28,21 @@ bridges_SELECTED_BRIDGE := gcc3_linux_aarch64
+ bridge_asm_objects := vtableslotcall
+ bridge_exception_objects := abi cpp2uno uno2cpp
+ 
++ifeq ($(DISABLE_DYNLOADING),TRUE)
++# LO-OHOS 0049: Builds without dynamic loading have no dynamic symbol table, so the
++# UNO bridge's dlsym-based RTTI lookup cannot work; use the build-time generated table
++# mapping the mangled names of all UNO exception types to their real std::type_info
++# objects instead (see bridges/CustomTarget_rtti_table.mk and
++# bridges/source/cpp_uno/gcc3_linux_aarch64/abi.cxx):
++$(eval $(call gb_Library_add_generated_exception_objects,$(CPPU_ENV)_uno, \
++    CustomTarget/bridges/rtti-table/rtti-table \
++))
++# The generated table includes the C++ headers of all UNO exception types:
++$(eval $(call gb_Library_use_internal_comprehensive_api,$(CPPU_ENV)_uno, \
++    offapi \
++))
++endif
++
+ $(eval $(call gb_Library_add_exception_objects,$(CPPU_ENV)_uno, \
+     bridges/source/cpp_uno/$(bridges_SELECTED_BRIDGE)/callvirtualfunction, \
+     $(if $(HAVE_GCC_STACK_CLASH_PROTECTION),-fno-stack-clash-protection) \

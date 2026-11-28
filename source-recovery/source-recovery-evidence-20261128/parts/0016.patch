@@ -1,0 +1,20 @@
+diff --git a/cui/source/dialogs/passwdomdlg.cxx b/cui/source/dialogs/passwdomdlg.cxx
+index a3720b6d7..fd6ffac99 100644
+--- a/cui/source/dialogs/passwdomdlg.cxx
++++ b/cui/source/dialogs/passwdomdlg.cxx
+@@ -131,10 +131,15 @@ IMPL_LINK(PasswordToOpenModifyDialog, ChangeHdl, weld::Entry&, rEntry, void)
+     }
+ 
+     // if password doesn't meet policy cap the percentage at 70%
++#if defined(DISABLE_DYNLOADING)
++    if (pLevelBar)
++        pLevelBar->set_visible(false);
++#else
+     if (pLevelBar)
+         pLevelBar->set_percentage(
+             std::min(SvPasswordHelper::GetPasswordStrengthPercentage(aPasswordText),
+                      bPasswordMeetsPolicy ? std::numeric_limits<double>::max() : 70.0));
++#endif
+ 
+     if (m_nMaxPasswdLen)
+     {

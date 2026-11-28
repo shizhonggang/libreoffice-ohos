@@ -1,0 +1,22 @@
+diff --git a/vcl/win/app/salshl.cxx b/vcl/win/app/salshl.cxx
+index 55d85ce4a..f530d407a 100644
+--- a/vcl/win/app/salshl.cxx
++++ b/vcl/win/app/salshl.cxx
+@@ -21,6 +21,9 @@
+ #include <sal/log.hxx>
+ #include <win/saldata.hxx>
+ 
++#ifdef DISABLE_DYNLOADING
++SalShlData aSalShlData{GetModuleHandleW(nullptr), 0, 0};
++#else
+ SalShlData aSalShlData;
+ 
+ extern "C" BOOL WINAPI DllMain(HINSTANCE hInst, DWORD nReason, LPVOID)
+@@ -29,6 +32,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hInst, DWORD nReason, LPVOID)
+         aSalShlData.mhInst = hInst;
+     return 1;
+ }
++#endif
+ 
+ HCURSOR ImplLoadSalCursor( int nId )
+ {

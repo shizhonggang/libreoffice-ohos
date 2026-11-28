@@ -1,0 +1,51 @@
+diff --git a/solenv/gbuild/platform/com_MSC_defs.mk b/solenv/gbuild/platform/com_MSC_defs.mk
+index 73aa7af1c..fb11b1a65 100644
+--- a/solenv/gbuild/platform/com_MSC_defs.mk
++++ b/solenv/gbuild/platform/com_MSC_defs.mk
+@@ -22,7 +22,7 @@ include $(GBUILDDIR)/platform/windows.mk
+ 
+ gb_CC := cl
+ gb_CXX := cl
+-gb_LINK := link
++gb_LINK = $(if $(strip $(CXXCLROBJECTS) $(GENCXXCLROBJECTS)),link,$(if $(filter TRUE,$(COM_IS_CLANG)),lld-link,link))
+ gb_DUMPBIN := dumpbin
+ gb_AWK := awk
+ gb_CLASSPATHSEP := ;
+@@ -161,10 +161,17 @@ gb_CFLAGS += \
+ 
+ endif
+ 
+-ifeq ($(HAVE_DLLEXPORTINLINES),TRUE)
++# Mixed clang/MSVC archives must use the same STL DLL inline ABI.
++ifeq ($(HAVE_DLLEXPORTINLINES)-$(DISABLE_DYNLOADING),TRUE-)
+ gb_CXXFLAGS += -Zc:dllexportInlines-
+ endif
+ 
++ifeq ($(DISABLE_DYNLOADING),TRUE)
++gb_COMPILERDEFS += -DU_STATIC_IMPLEMENTATION -DLIBXML_STATIC -DLIBXSLT_STATIC -DLIBEXSLT_STATIC
++gb_CFLAGS += -Gy -Gw
++gb_CXXFLAGS += -Gw
++endif
++
+ gb_CXXFLAGS_include := -FI
+ ifeq ($(COM_IS_CLANG),TRUE)
+ gb_CXXFLAGS_no_pch_warnings := -Wno-clang-cl-pch
+@@ -240,7 +247,9 @@ endif
+ # See gb_Windows_PE_TARGETTYPEFLAGS_DEBUGINFO
+ gb_LINKER_DEBUGINFO_FLAGS :=
+ 
++ifeq ($(strip $(gb_COMPILEROPTFLAGS)),)
+ gb_COMPILEROPTFLAGS := -O2 -Oy-
++endif
+ gb_COMPILERNOOPTFLAGS := -Od
+ gb_COMPILERDEBUGOPTFLAGS :=
+ 
+@@ -256,7 +265,7 @@ define gb_create_deps
+ endef
+ endif
+ 
+-gb_LTOFLAGS := $(if $(filter TRUE,$(ENABLE_LTO)),-GL)
++gb_LTOFLAGS := $(if $(filter TRUE,$(ENABLE_LTO)),$(if $(filter TRUE,$(COM_IS_CLANG)),/clang:-flto=thin,-GL))
+ 
+ # At least VS2022 Preview 17.12.0 Preview 2.1 with --with-latest-c++ emits a "warning
+ # C4857: C++/CLI mode does not support C++ versions newer than C++20; setting language to

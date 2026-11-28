@@ -1,0 +1,68 @@
+# ===========================================================================
+#  libreoffice-ohos — line endings, binary fixtures, GitHub language stats
+#
+#  The patch series in build-recipe/patches/ and patches/ must stay
+#  byte-exact: they are applied with `git apply` / `patch -p1` on a Linux
+#  build host, and a CRLF-converted patch is a corrupt patch.  Force LF for
+#  every text format that participates in the build, on every platform.
+# ===========================================================================
+
+* text=auto eol=lf
+
+# --- recipe / scripts / sources ------------------------------------------
+*.patch  text eol=lf
+*.diff   text eol=lf
+*.sh     text eol=lf
+*.bash   text eol=lf
+*.py     text eol=lf
+*.mjs    text eol=lf
+*.js     text eol=lf
+*.c      text eol=lf
+*.cc     text eol=lf
+*.cxx    text eol=lf
+*.h      text eol=lf
+*.hxx    text eol=lf
+*.mk     text eol=lf
+*.in     text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.txt    text eol=lf
+*.gdb    text eol=lf
+
+# --- captured evidence: never normalise, keep the bytes as recorded ------
+*.log    -text
+*.stderr -text
+*.stdout -text
+
+# --- binary fixtures / documents (never diff, never merge) --------------
+*.docx   binary
+*.xlsx   binary
+*.pptx   binary
+*.odt    binary
+*.ott    binary
+*.pdf    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ttf    binary
+*.otf    binary
+*.elf    binary
+*.so     binary
+*.signed binary
+*.unsigned binary
+*.tar    binary
+*.xz     binary
+*.gz     binary
+*.zip    binary
+*.whl    binary
+
+# --- GitHub language statistics -----------------------------------------
+# These trees are captured logs / inventories, not source code.
+licenses-scan/raw/**  linguist-documentation
+core-probe/**         linguist-documentation
+acceptance/**         linguist-documentation
+ops-test/**           linguist-documentation
+diagnose-new/**       linguist-documentation

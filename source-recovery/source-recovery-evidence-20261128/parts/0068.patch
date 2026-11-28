@@ -1,0 +1,22 @@
+diff --git a/external/libxslt/ExternalProject_libxslt.mk b/external/libxslt/ExternalProject_libxslt.mk
+index dfbda70f4..70f77e2b1 100644
+--- a/external/libxslt/ExternalProject_libxslt.mk
++++ b/external/libxslt/ExternalProject_libxslt.mk
+@@ -25,7 +25,7 @@ $(call gb_ExternalProject_get_state_target,libxslt,build):
+ 			$(if $(filter TRUE,$(ENABLE_DBGUTIL)),debug=yes) \
+ 			vcmanifest=yes \
+ 			lib=$(gb_UnpackedTarball_workdir)/libxml2/$(if $(MSVC_USE_DEBUG_RUNTIME),Debug,Release) \
+-		&& nmake \
++		&& nmake $(if $(DISABLE_DYNLOADING),'bin.msvc\libxslt_a.lib' 'bin.msvc\libexslt_a.lib') \
+ 	,win32)
+ 	$(call gb_Trace_EndRange,libxslt,EXTERNAL)
+ else # OS!=WNT
+@@ -44,7 +44,7 @@ $(call gb_ExternalProject_get_state_target,libxslt,build):
+ 			$(if $(SYSTEM_LIBXML),,--with-libxml-src=$(gb_UnpackedTarball_workdir)/libxml2) \
+ 		&& chmod 777 xslt-config \
+ 		&& $(MAKE) \
+-		$(if $(filter MACOSX,$(OS)),\
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)),\
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+ 				$(EXTERNAL_WORKDIR)/libxslt/.libs/libxslt.1.dylib \
+ 		) \

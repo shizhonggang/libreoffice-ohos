@@ -1,0 +1,18 @@
+diff --git a/sal/osl/w32/file_url.cxx b/sal/osl/w32/file_url.cxx
+index ea90ccad7..090f428db 100644
+--- a/sal/osl/w32/file_url.cxx
++++ b/sal/osl/w32/file_url.cxx
+@@ -690,7 +690,12 @@ oslFileError osl_getSystemPathFromFileURL_(const OUString& strURL, rtl_uString *
+                 }
+                 else
+                 {
+-                    sDecodedURL = GetCaseCorrectPathName(sDecodedURL->subView(nSkip));
++                    sTempPath = sDecodedURL->subView(nSkip);
++                    // Extended paths do not resolve dot segments. Normalize before
++                    // GetCaseCorrectPathName can itself add an extended prefix.
++                    if (isAbsolute(sTempPath))
++                        sTempPath = removeRelativeParts(sTempPath);
++                    sDecodedURL = GetCaseCorrectPathName(sTempPath);
+                     if (sDecodedURL->getLength() <= MAX_PATH - 12
+                         || sDecodedURL->startsWith(WSTR_SYSTEM_ROOT_PATH)
+                         || sDecodedURL->startsWith(WSTR_LONG_PATH_PREFIX))

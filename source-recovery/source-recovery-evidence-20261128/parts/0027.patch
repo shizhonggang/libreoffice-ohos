@@ -1,0 +1,14 @@
+diff --git a/external/fontconfig/ExternalProject_fontconfig.mk b/external/fontconfig/ExternalProject_fontconfig.mk
+index 6ac0b4691..7c88ef899 100644
+--- a/external/fontconfig/ExternalProject_fontconfig.mk
++++ b/external/fontconfig/ExternalProject_fontconfig.mk
+@@ -55,7 +55,8 @@ $(call gb_ExternalProject_get_state_target,fontconfig,build) :
+ 			$(if $(filter FUZZERS,$(BUILD_TYPE)), \
+ 				--disable-shared, \
+ 				$(if $(filter LINUX,$(OS)), \
+-					--disable-static \
++					--enable-static --disable-shared \
++					ac_cv_va_copy=yes \
+ 					--prefix=/ \
+ 					--with-add-fonts=$(fontconfig_add_fonts) \
+ 					--with-cache-dir=/usr/lib/fontconfig/cache \

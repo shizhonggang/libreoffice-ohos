@@ -1,0 +1,13 @@
+diff --git a/external/libodfgen/Library_odfgen.mk b/external/libodfgen/Library_odfgen.mk
+index be9b36b86..e09aab47a 100644
+--- a/external/libodfgen/Library_odfgen.mk
++++ b/external/libodfgen/Library_odfgen.mk
+@@ -24,7 +24,7 @@ $(eval $(call gb_Library_set_include,odfgen,\
+ ))
+ 
+ $(eval $(call gb_Library_add_defs,odfgen,\
+-	-DDLL_EXPORT \
++	$(if $(DISABLE_DYNLOADING),,-DDLL_EXPORT) \
+ 	-DLIBODFGEN_BUILD \
+ 	-DNDEBUG \
+ 	-DPACKAGE=\"libodfgen\" \

@@ -1,0 +1,30 @@
+diff --git a/sfx2/source/dialog/passwd.cxx b/sfx2/source/dialog/passwd.cxx
+index 78d8743f6..3dccba10c 100644
+--- a/sfx2/source/dialog/passwd.cxx
++++ b/sfx2/source/dialog/passwd.cxx
+@@ -47,8 +47,12 @@ void SfxPasswordDialog::ModifyHdl()
+     // if there's a confirm entry, the dialog is being used for setting a password
+     if (m_xConfirm1ED->get_visible())
+     {
++#if defined(DISABLE_DYNLOADING)
++        m_xPassword1StrengthBar->set_visible(false);
++#else
+         m_xPassword1StrengthBar->set_percentage(
+             SvPasswordHelper::GetPasswordStrengthPercentage(aPassword1Text));
++#endif
+         bool bPasswordMeetsPolicy = SvPasswordHelper::PasswordMeetsPolicy(
+             aPassword1Text, moPasswordPolicy);
+         m_xPassword1ED->set_message_type(bPasswordMeetsPolicy ? weld::EntryMessageType::Normal
+@@ -61,8 +65,12 @@ void SfxPasswordDialog::ModifyHdl()
+     {
+         OUString aPassword2Text = m_xPassword2ED->get_text();
+ 
++#if defined(DISABLE_DYNLOADING)
++        m_xPassword2StrengthBar->set_visible(false);
++#else
+         m_xPassword2StrengthBar->set_percentage(
+             SvPasswordHelper::GetPasswordStrengthPercentage(m_xPassword2ED->get_text()));
++#endif
+ 
+         // second password is optional, ignore policy if it is empty
+         bool bPasswordMeetsPolicy

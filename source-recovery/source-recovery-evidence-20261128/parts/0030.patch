@@ -1,0 +1,26 @@
+diff --git a/external/icu/ExternalProject_icu.mk b/external/icu/ExternalProject_icu.mk
+index d7b45f4c0..d0d80b57b 100644
+--- a/external/icu/ExternalProject_icu.mk
++++ b/external/icu/ExternalProject_icu.mk
+@@ -26,10 +26,11 @@ $(call gb_ExternalProject_get_state_target,icu,build) :
+ 		&& export CC="$(filter-out -fsanitize%,$(CC))" CXX="$(filter-out -fsanitize%,$(CXX))" \
+ 			LIB="$(ILIB)" PYTHONWARNINGS="default" \
+ 			gb_ICU_XFLAGS="-FS $(SOLARINC) $(gb_DEBUGINFO_FLAGS) $(if $(MSVC_USE_DEBUG_RUNTIME),-MDd,-MD -Gy)" \
+-		&& CFLAGS="$${gb_ICU_XFLAGS}" CPPFLAGS="$(SOLARINC)" CXXFLAGS="$${gb_ICU_XFLAGS} $(CXXFLAGS_CXX11)" \
++		&& CFLAGS="$${gb_ICU_XFLAGS}" CPPFLAGS="$(SOLARINC)" CXXFLAGS="$${gb_ICU_XFLAGS} $(ENVCFLAGSCXX) $(CXXFLAGS_CXX11)" \
+ 			INSTALL=`cygpath -m /usr/bin/install` $(if $(MSVC_USE_DEBUG_RUNTIME),LDFLAGS="-DEBUG") \
+ 			$(gb_RUN_CONFIGURE) ./configure \
+ 				$(if $(MSVC_USE_DEBUG_RUNTIME),--enable-debug --disable-release) \
++				$(if $(DISABLE_DYNLOADING),--disable-shared --enable-static --with-data-packaging=static) \
+ 				$(gb_CONFIGURE_PLATFORMS) \
+ 				$(if $(CROSS_COMPILING), \
+ 					--with-cross-build=$(WORKDIR_FOR_BUILD)/UnpackedTarball/icu/source \
+@@ -87,7 +88,7 @@ $(call gb_ExternalProject_get_state_target,icu,build) :
+ 				--disable-tools --disable-extras) \
+ 			AR="$(AR)" RANLIB="$(RANLIB)" \
+ 		&& $(MAKE) $(if $(CROSS_COMPILING),DATASUBDIR=data) $(if $(verbose),VERBOSE=1) \
+-		$(if $(filter MACOSX,$(OS)), \
++		$(if $(and $(filter MACOSX,$(OS)),$(if $(DISABLE_DYNLOADING),,TRUE)), \
+ 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl \
+ 				URELIB \
+ 				$(EXTERNAL_WORKDIR)/source/lib/libicuuc$(gb_Library_DLLEXT).$(icu_VERSION) \
