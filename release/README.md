@@ -475,7 +475,7 @@ DSH 侧「office 三件套走原生引擎」的集成**推迟到 step4 之后**�
 13. **保真度**：页数/排版/图表/图片位置、字体替换结果。
 14. **二进制体积与峰值内存**：静态版 strip 后 216 MB、签名后 216,061,304 B，峰值 RSS 138.9 MB（均已实测）；是否再裁待定。
 15. **`THIRD-PARTY-NOTICES.md`**：从真实构建树生成完整清单（bundled cairo/fontconfig/freetype/harfbuzz/graphite/zlib/libpng/expat/icu… 及精确版本）。
-16. **社区补丁许可证核对（已闭环，2026-11-28）**：`patches/reference/airword/` 的 4 个补丁与上游 gitcode `Andy88/Harmony-LibreOffice` commit `3c4c0a9a2b79879704d6f7ba1b40c3b05ad6a93c`（`patches/core/`）**逐字节一致**，按 **MPL-2.0** 处理（它们修改的是 MPL-2.0 覆盖的 LibreOffice 源文件，上游 README 亦声明 LibreOffice 为 MPL-2.0）。边界：上游仓库**未附独立 LICENSE 文件**、其自有胶水层代码未单独声明许可，本仓库只分发这 4 个补丁本身、不分发其胶水层。0038 的「内联 dc/ic 缓存维护」做法源自该社区补丁，本仓库实现是按自身版本上下文**独立重写**（非文本复制）。证据链见 `patches/reference/airword/PROVENANCE.md`。
+16. **社区补丁许可证核对（已闭环，2026-11-28）**：`patches/reference/airword/` 的 4 个补丁与上游 gitcode `Andy88/Harmony-LibreOffice` commit `3c4c0a9a2b79879704d6f7ba1b40c3b05ad6a93c`（`patches/core/`）**逐字节一致**，按 **MPL-2.0** 处理（它们修改的是 MPL-2.0 覆盖的 LibreOffice 源文件，上游 README 亦声明 LibreOffice 为 MPL-2.0）。边界：上游仓库**未附独立 LICENSE 文件**、其自有胶水层代码未单独声明许可，本仓库只分发这 4 个补丁本身、不分发其胶水层。0038 的「内联 `dc`/`ic` 缓存维护」做法源自该社区补丁：本仓库补丁**改写自**该社区 `0038` 的内联 `dc`/`ic` 序列（MPL-2.0），内联块经逐 token 比对与原版逐个相同（210 个 token；仅 `for(` 大括号换行不同），本项目新增外层 `dlsym` 判空主路并重写注释。证据链见 `patches/reference/airword/PROVENANCE.md`。
 17. **发布脚本安全回归**：`scripts/security-tests.sh` **36 项**全绿（已过，2026-11-27；覆盖 hardlink/设备文件/`--version ';'`/重复 sums/wrong-arch/unsigned 默认/外来软链/回滚），但测试用**合成 ELF**；发布前需用**真实产物**再跑一次安装/校验/卸载演练（只读演练，不发布）。
 18. **GPL/LGPL 污染检查**：LibreOffice 部分模块与部分 bundled 依赖是 LGPL/其它许可证；静态/动态链接组合的分发义务需法务确认（尤其若未来改为全静态；poppler 若被链接则是 GPL，见 `THIRD-PARTY-NOTICES.md`）。
 

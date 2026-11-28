@@ -113,7 +113,7 @@
 |---|---|---|
 | `patches/reference/airword/0036,0037,0038,0044-*.patch`（4 个，未应用） | 社区 HarmonyOS 移植仓库 <https://gitcode.com/Andy88/Harmony-LibreOffice>（应用 AirWord），commit `3c4c0a9a2b79879704d6f7ba1b40c3b05ad6a93c` 的 `patches/core/`；**逐字节一致**（本地副本未改写） | **MPL-2.0**：它们修改的是 MPL-2.0 覆盖的 LibreOffice 源文件（MPL-2.0 §3.1）。上游仓库无独立 LICENSE 文件、其自有胶水层未声明许可——该胶水层不在本仓库分发范围内，不据此主张任何权利 |
 | `patches/reference/airword/vtablesnippets.s`、`gen_vtablesnippets.py` | 本项目依 0044 的静态片段表设计生成（上游树内无同名文件） | MPL-2.0 |
-| `patches/0038-flushcode-no-dlsym-null.patch`（主线补丁，适用） | 与社区 0038 **同一技术、独立重写**（保留 dlsym + 判空，回退内联 dc/ic 序列；非上游文本复制） | 本仓库自有代码；技术上源自上述 MPL-2.0 材料，按 MPL-2.0 归属记载 |
+| `patches/0038-flushcode-no-dlsym-null.patch`（主线补丁，适用） | **改写自**社区 0038 的内联 `dc`/`ic` 序列（MPL-2.0；内联块 210 个 token 逐个相同），本项目新增外层 `dlsym` 判空主路并重写注释 | 本仓库自有代码；技术上源自上述 MPL-2.0 材料，按 MPL-2.0 归属记载 |
 
 逐文件 SHA-256、上游 git blob id 与可重放的核验命令见
 [`patches/reference/airword/PROVENANCE.md`](patches/reference/airword/PROVENANCE.md)。

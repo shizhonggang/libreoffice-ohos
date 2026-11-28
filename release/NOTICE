@@ -40,8 +40,10 @@ treated as MPL-2.0 because they modify MPL-2.0-covered LibreOffice source
 files (that repository's README likewise states MPL-2.0 for LibreOffice).
 The upstream repository carries no standalone LICENSE file and declares no
 license for its own glue code; none of that glue code is redistributed here,
-so no rights in it are relied upon. The delivered 0038 flushCode patch is an
-independent rewrite of the same technique, not copied upstream text.
+so no rights in it are relied upon. The delivered 0038 flushCode patch is
+adapted from the community 0038 inline dc/ic sequence (MPL-2.0): that inline
+block is token-for-token identical to the original (210 tokens, normalised),
+and we add the outer dlsym null-check main path and rewrite the comments.
 Evidence and per-file SHA-256: patches/reference/airword/PROVENANCE.md.
 
 2. Third-party attribution and license texts

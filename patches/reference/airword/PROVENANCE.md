@@ -69,14 +69,14 @@ git -C /tmp/hl show HEAD:patches/core/0038-bridges-flushcode-ohos-inline-ic-dcac
 
 二者表达形式源自 MPL-2.0 的 0044 设计，按 **MPL-2.0** 处理。
 
-## 5. 主线的 `patches/0038-flushcode-no-dlsym-null.patch`（同源技术，非文本复制）
+## 5. 主线的 `patches/0038-flushcode-no-dlsym-null.patch`（同源技术，改写自社区 0038）
 
-主线 0038 与上面的社区原版 0038 是**同一技术、独立重写**：
+主线 0038 **改写自**上面的社区原版 0038 的内联 `dc`/`ic` 序列（MPL-2.0）。经逐 token 比对（内联块归一化后）：210 个 token 与原版逐个相同（13 行 asm 全部相同，仅 `for(` 大括号换行不同），本项目真正新增的只有外层 `dlsym` 判空主路与注释重写。
 
 - 相同点：都用「读 `CTR_EL0` 取行宽 → `dc cvau` + `ic ivau` + `dsb/isb`」内联序列替代 `__clear_cache`。
 - 不同点：社区原版在 `#if defined(__OHOS__)` 下**整段替换**上游分支；主线版保留 `dlsym` 主路 + 判空，
-  仅在 `clear_cache == nullptr` 时回退内联序列（针对静态 musl 无动态符号表的场景），上下文与注释全部重写。
-- 判定：**不是上游文本的复制**，但技术上源自该项目 ⇒ 归属按 MPL-2.0 记入
+  仅在 `clear_cache == nullptr` 时回退内联序列（针对静态 musl 无动态符号表的场景），回退块与社区版相同，注释重写。
+- 判定：**改写自上述社区内联序列**（内联块逐 token 相同），外层 `dlsym` 判空主路为本项目新增，注释已重写；技术上源自该项目 ⇒ 归属按 MPL-2.0 记入
   `release/NOTICE` 与 `THIRD-PARTY-NOTICES.md`，不额外主张独立版权。
 - 主线 0038 文件 SHA-256：`9abc48229837426a3d3469fe1f4cd70ecca3a3b517085252224ef51a32f60fa5`。
 
